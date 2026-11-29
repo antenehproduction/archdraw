@@ -487,8 +487,8 @@
       "host": "data.austintexas.gov",
       "name": "Issued Construction Permits",
       "registryKey": "austin",
-      "rowsUpdatedAt": 1795879514,
-      "viewLastModified": 1795869409
+      "rowsUpdatedAt": 1795957678,
+      "viewLastModified": 1795955682
     },
     "data.cityofchicago.org:ydr8-5enu": {
       "addressFieldGuess": "location",
@@ -1613,7 +1613,7 @@
       "host": "data.cityofnewyork.us",
       "name": "DOB Permit Issuance",
       "registryKey": "nyc",
-      "rowsUpdatedAt": 1795826024,
+      "rowsUpdatedAt": 1795912037,
       "viewLastModified": 1795908652
     },
     "data.everettwa.gov:3w3u-656c": {
@@ -1753,8 +1753,8 @@
       "host": "data.everettwa.gov",
       "name": "Trakit Permits",
       "registryKey": "everett",
-      "rowsUpdatedAt": 1795864610,
-      "viewLastModified": 1795864595
+      "rowsUpdatedAt": 1795950972,
+      "viewLastModified": 1795950944
     },
     "data.sandiegocounty.gov:dyzh-7eat": {
       "addressFieldGuess": "full_address",
@@ -2539,7 +2539,7 @@
       "host": "data.sfgov.org",
       "name": "Building Permits",
       "registryKey": "sf",
-      "rowsUpdatedAt": 1795873047,
+      "rowsUpdatedAt": 1795959482,
       "viewLastModified": 1790199063
     },
     "internal.open.piercecountywa.gov:nhnt-v7ka": {
