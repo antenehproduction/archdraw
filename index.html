@@ -4534,6 +4534,9 @@ async function runPhase_feasibility(){
   const row=(lbl,val,note)=>`<div class="feas-row"><span class="feas-label">${adiEscapeHtml(lbl)}</span><span class="feas-val">${adiEscapeHtml(val)}${note?`<span class="feas-note-inline">${adiEscapeHtml(note)}</span>`:''}</span></div>`;
 
   const html=`<div style="font-family:var(--serif)">
+<div style="display:flex;justify-content:flex-end;margin-bottom:6px">
+<button onclick="generateFeasibilityPDF()" style="font-size:7.5px;padding:3px 9px;border:1px solid var(--blue);border-radius:3px;background:none;color:var(--blue);cursor:pointer;font-family:var(--sans)">&#8595; Feasibility PDF</button>
+</div>
 <div class="feas-sec">Site Inputs</div>
 ${row('Lot area',`${lotSF.toLocaleString()} SF`,z._lotConfidence==='verified'?'verified polygon':'AI/OSM estimate')}
 ${row('Selected option',adiEscapeHtml(opt.name),`${homes} units · ${totalSF.toLocaleString()} SF built`)}
@@ -4579,9 +4582,562 @@ ${tiData&&tiData.hard_stops&&tiData.hard_stops.length?`<div class="feas-sec" sty
 </div>
 </div>`;
 
+  S._feasData={
+    homes,totalSF,lotSF,city,zip5,isWA,
+    zone:z.zoningDistrict||z.zone||'',
+    jurisdiction:z.jurisdiction||z.city||'',
+    state:(z.state||'').toUpperCase(),
+    address:S.addr||'',
+    optName:opt.name||'',optValue:opt.value||'',
+    hardRate,hardBase,hardCont,totalHard,
+    design,misc,studies,legal,permit,utility,bRisk,softCont,totalSoft,
+    totalSite,totalConst,
+    finValLow,finValHigh,finValMid,finValMarket,_psft:_psft||0,
+    finValPrimary,valSrc,
+    tiData,tiUW,tiComps,
+    ppu,totalSell,netProfit,roc,rule70,rule70pass,
+    noi,rentDesc,
+    noiFactor:(1-C.COSTS.vacancy-C.COSTS.upkeep-C.COSTS.management),
+    grade,gradeTitle,gradeDesc,
+    permitMo,totalMo,
+    minROC:C.CRITERIA.profit_min_roc,
+    minNet:C.CRITERIA.profit_min_net,
+    saleCommission:C.COSTS.sale_commission,
+    saleClosing:C.COSTS.sale_closing,
+    monthDesign:C.COSTS.months.design,
+    monthBuild:C.COSTS.months.build,
+    monthSale:C.COSTS.months.sale,
+    z,
+  };
   phSet('feas','done',`${((Date.now()-t)/1000).toFixed(1)}s`);
   addFind('feas','📊 Feasibility Study',html);
   phaseRunners.feas=runPhase_feasibility;
+}
+
+// ─── Feasibility PDF Report Generator ───
+function generateFeasibilityPDF(){
+  const d=S._feasData;
+  if(!d){alert('Run the analysis first — feasibility study must complete before exporting.');return;}
+  if(!window.jspdf){alert('jsPDF not loaded — check internet connection.');return;}
+  const {jsPDF}=window.jspdf;
+
+  // ── Layout ──
+  const PW=215.9,PH=279.4,ML=14,MR=14,MT=20,MB=14,CW=215.9-14-14;
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'letter'});
+
+  // ── Palette ──
+  const K={
+    navy:[10,20,50],blue:[61,139,255],green:[22,163,74],
+    amber:[180,100,0],red:[185,28,28],
+    ink:[15,23,42],gray1:[248,250,252],gray2:[241,245,249],
+    gray3:[226,232,240],gray4:[148,163,184],gray5:[71,85,105],
+    white:[255,255,255],
+  };
+  const gradeK=g=>({A:K.green,B:K.blue,C:K.amber,D:K.red}[g]||K.red);
+  const f$=n=>n>=1000000?`$${(n/1000000).toFixed(2)}M`:n>=-1000000?`$${Math.round(n/1000)}K`:`-$${Math.round(-n/1000)}K`;
+  const pct=n=>`${(n*100).toFixed(1)}%`;
+  const TOTAL_PAGES=9;
+  let pageNum=0;
+
+  // ── waReet (for sensitivity table) ──
+  function waReet(price){
+    if(!d.isWA)return Math.round(price*0.015);
+    let tax=0;
+    if(price<=500000)tax=price*0.011;
+    else if(price<=1500000)tax=5500+(price-500000)*0.0128;
+    else if(price<=3000000)tax=18300+(price-1500000)*0.0275;
+    else tax=59550+(price-3000000)*0.03;
+    return Math.round(tax+price*0.005);
+  }
+  function sellCosts(rev){
+    const ppu2=Math.round(rev/d.homes);
+    return d.homes*(waReet(ppu2)+Math.round(ppu2*d.saleCommission)+Math.round(ppu2*d.saleClosing));
+  }
+
+  // ── Standard footer ──
+  function footer(){
+    doc.setFillColor(...K.gray2);
+    doc.rect(0,PH-11,PW,11,'F');
+    doc.setTextColor(...K.gray4);
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(5.5);
+    doc.text('ArchDraw Intel  \xb7  Preliminary feasibility analysis only. Not a licensed appraisal or engineering report.',ML,PH-5);
+    doc.text(`Page ${pageNum} / ${TOTAL_PAGES}`,PW-MR,PH-5,{align:'right'});
+  }
+
+  // ── Standard page header (pages 2-9) ──
+  function header(title){
+    pageNum++;
+    if(pageNum>1)doc.addPage();
+    doc.setFillColor(...K.navy);
+    doc.rect(0,0,PW,16,'F');
+    doc.setTextColor(...K.white);
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(7);
+    doc.text('ARCHDRAW INTEL',ML,7.5);
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(6.5);
+    doc.setTextColor(180,200,230);
+    doc.text('Feasibility Study Report',ML,12);
+    doc.text(d.address||'',PW-MR-16,7.5,{align:'right'});
+    doc.text(`Page ${pageNum} / ${TOTAL_PAGES}`,PW-MR-16,12,{align:'right'});
+    // mini grade badge
+    const gc=gradeK(d.grade);
+    doc.setFillColor(...gc);
+    doc.roundedRect(PW-MR-11,2,9,12,1,1,'F');
+    doc.setTextColor(...K.white);
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(11);
+    doc.text(d.grade,PW-MR-6.5,11,{align:'center'});
+    // section title
+    doc.setTextColor(...K.ink);
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(13);
+    doc.text(title,ML,25);
+    doc.setDrawColor(...K.gray3);
+    doc.setLineWidth(0.3);
+    doc.line(ML,27,PW-MR,27);
+    return 33;
+  }
+
+  // ── Section divider ──
+  function sec(y,text){
+    doc.setFillColor(...K.blue);
+    doc.rect(ML,y,1.5,4.5,'F');
+    doc.setTextColor(...K.blue);
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(7);
+    doc.text(text.toUpperCase(),ML+4,y+3.2);
+    const tw=doc.getTextWidth(text.toUpperCase());
+    doc.setDrawColor(...K.gray3);
+    doc.setLineWidth(0.2);
+    doc.line(ML+6+tw,y+1.8,PW-MR,y+1.8);
+    return y+8;
+  }
+
+  // ── Data row ──
+  function drow(y,label,value,note,shade){
+    const rh=note?8.5:6.5;
+    if(shade){doc.setFillColor(...K.gray1);doc.rect(ML,y-0.5,CW,rh,'F');}
+    doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...K.gray5);
+    doc.text(label,ML+2,y+3.5);
+    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...K.ink);
+    doc.text(value,PW-MR-2,y+3.5,{align:'right'});
+    if(note){
+      doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(...K.gray4);
+      doc.text(note,PW-MR-2,y+7.5,{align:'right'});
+    }
+    return y+rh;
+  }
+
+  // ── Total row ──
+  function trow(y,label,value){
+    doc.setFillColor(...K.gray2);doc.rect(ML,y,CW,7,'F');
+    doc.setDrawColor(...K.gray3);doc.setLineWidth(0.3);
+    doc.line(ML,y,PW-MR,y);doc.line(ML,y+7,PW-MR,y+7);
+    doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...K.ink);
+    doc.text(label,ML+2,y+4.8);
+    doc.text(value,PW-MR-2,y+4.8,{align:'right'});
+    return y+10;
+  }
+
+  // ════════════ PAGE 1: COVER ════════════
+  pageNum=1;
+  doc.setFillColor(...K.navy);doc.rect(0,0,PW,78,'F');
+  // Brand
+  doc.setTextColor(...K.white);doc.setFont('helvetica','bold');doc.setFontSize(9);
+  doc.text('ARCHDRAW INTEL',ML,13);
+  doc.setFont('helvetica','normal');doc.setFontSize(7);
+  doc.setTextColor(160,190,230);doc.text('AI-Powered Development Intelligence',ML,19);
+  // Grade circle
+  const gc=gradeK(d.grade);
+  doc.setFillColor(...gc);
+  doc.ellipse(PW-MR-18,34,16,16,'F');
+  doc.setTextColor(...K.white);doc.setFont('helvetica','bold');doc.setFontSize(24);
+  doc.text(d.grade,PW-MR-18,38.5,{align:'center'});
+  doc.setFontSize(6);doc.text('DEAL GRADE',PW-MR-18,45,{align:'center'});
+  // Title
+  doc.setTextColor(...K.white);doc.setFont('helvetica','bold');doc.setFontSize(20);
+  doc.text('FEASIBILITY STUDY',ML,30);
+  doc.setFontSize(14);doc.text('REPORT',ML,38);
+  // Address
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(220,230,245);
+  doc.text(d.address||'Property Address',ML,50);
+  doc.setFontSize(7.5);doc.setTextColor(160,190,230);
+  doc.text(`${d.city||''}${d.state?', '+d.state:''}  \xb7  ZIP ${d.zip5||''}  \xb7  Zone ${d.zone||''}`,ML,56);
+  doc.text(`Generated ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}`,ML,62);
+  // Grade line
+  doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(220,230,245);
+  doc.text(d.gradeTitle||'',ML,70);
+  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(160,190,230);
+  const gdl=doc.splitTextToSize(d.gradeDesc||'',CW-42);
+  gdl.forEach((l,i)=>doc.text(l,ML,76+i*4));
+  // 4 metric cards
+  const cards=[
+    {label:'Net Profit',value:f$(d.netProfit),col:d.netProfit>0?K.green:K.red},
+    {label:'Return on Cost',value:pct(d.roc),col:d.roc>=d.minROC?K.green:K.red},
+    {label:'Construction Cost',value:f$(d.totalConst),col:K.blue},
+    {label:'Finished Value',value:f$(d.finValPrimary),col:K.blue},
+  ];
+  const cW2=CW/4;
+  cards.forEach((c,i)=>{
+    const cx=ML+i*cW2;
+    doc.setFillColor(...K.gray1);doc.roundedRect(cx,82,cW2-2,20,1,1,'F');
+    doc.setDrawColor(...c.col);doc.setLineWidth(0.6);
+    doc.line(cx+3,82,cx+cW2-5,82);
+    doc.setTextColor(...K.gray5);doc.setFont('helvetica','normal');doc.setFontSize(6);
+    doc.text(c.label.toUpperCase(),cx+(cW2-2)/2,88,{align:'center'});
+    doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...c.col);
+    doc.text(c.value,cx+(cW2-2)/2,96,{align:'center'});
+  });
+  // Executive summary table
+  let cy=108;
+  cy=sec(cy,'Executive Summary');
+  const execRows=[
+    ['Development Option',d.optName||'—',''],
+    ['Units / Built SF',`${d.homes} units  \xb7  ${d.totalSF.toLocaleString()} SF`,''],
+    ['Lot Area',`${d.lotSF.toLocaleString()} SF  (${(d.lotSF/43560).toFixed(3)} ac)`,d.z&&d.z._lotConfidence==='verified'?'Verified polygon':'AI/OSM estimate'],
+    ['Zone / Jurisdiction',`${d.zone||'—'}  \xb7  ${d.jurisdiction||'—'}${d.state?', '+d.state:''}`,'' ],
+    ['Value Source',d.valSrc,''],
+    ['70% Rule',`${pct(d.rule70)} of finished value`,d.rule70pass?'✓ Passes (≤70%)':'✗ Fails (>70%)'],
+    ['Development Timeline',`~${d.totalMo} months`,`Design ${d.monthDesign}mo + Permit ${d.permitMo}mo + Build ${d.monthBuild}mo + Sale ${d.monthSale}mo`],
+  ];
+  execRows.forEach((r,i)=>{cy=drow(cy,r[0],r[1],r[2],i%2===0);});
+  footer();
+
+  // ════════════ PAGE 2: SITE & ZONING ════════════
+  cy=header('Site & Zoning');
+  cy=sec(cy,'Site Information');
+  cy=drow(cy,'Address',d.address||'—','',true);
+  cy=drow(cy,'City / State',`${d.city||'—'}, ${d.state||'—'}`,'',false);
+  cy=drow(cy,'ZIP Code',d.zip5||'—','',true);
+  cy=drow(cy,'Lot Area',`${d.lotSF.toLocaleString()} SF  (${(d.lotSF/43560).toFixed(3)} ac)`,d.z&&d.z._lotConfidence==='verified'?'Verified polygon from county parcel data':'AI/OSM estimate — verify with county assessor',false);
+  cy+=4;
+  cy=sec(cy,'Zoning & Entitlement');
+  cy=drow(cy,'Zoning District',d.zone||'—','',true);
+  cy=drow(cy,'Jurisdiction',`${d.jurisdiction||'—'}${d.state?', '+d.state:''}`,'',false);
+  if(d.z){
+    const z2=d.z;
+    if(z2.maxUnits)cy=drow(cy,'Max Units (zoning)',String(z2.maxUnits),'',true);
+    if(z2.maxHeight)cy=drow(cy,'Max Height',`${z2.maxHeight} ft`,'',false);
+    if(z2.farMax)cy=drow(cy,'Max FAR',String(z2.farMax),'',true);
+    if(z2.lotCoverage)cy=drow(cy,'Max Lot Coverage',`${z2.lotCoverage}%`,'',false);
+    if(z2.frontSetback)cy=drow(cy,'Front Setback',`${z2.frontSetback} ft`,'',true);
+    if(z2.rearSetback)cy=drow(cy,'Rear Setback',`${z2.rearSetback} ft`,'',false);
+    if(z2.sideSetback)cy=drow(cy,'Side Setbacks',`${z2.sideSetback} ft ea.`,'',true);
+    if(z2.parkingRequired!==undefined)cy=drow(cy,'Parking Required',String(z2.parkingRequired),'per unit',false);
+    if(z2.aduAllowed!==undefined)cy=drow(cy,'ADU Allowed',z2.aduAllowed?'Yes':'No','',true);
+  }
+  cy+=4;
+  if(d.z&&d.z._mhBonus){
+    cy=sec(cy,'Middle Housing Overlays (WA HB 1110 / HB 1337)');
+    cy=drow(cy,'HB 1110 Bonus Units',String(d.z._mhBonus),'Middle housing mandate applies',true);
+    if(d.z._aduMaxSf)cy=drow(cy,'ADU Max SF (HB 1337)',`${d.z._aduMaxSf.toLocaleString()} SF`,'',false);
+  }
+  footer();
+
+  // ════════════ PAGE 3: CONSTRUCTION COSTS ════════════
+  cy=header('Construction Cost Analysis');
+  cy=sec(cy,'Hard Costs');
+  cy=drow(cy,'Base hard cost (hired GC)',f$(d.hardBase),`$${d.hardRate}/SF \xd7 ${d.totalSF.toLocaleString()} SF`,true);
+  cy=drow(cy,'Hard cost contingency (7%)',f$(d.hardCont),'Buffer for scope changes and allowances',false);
+  cy=trow(cy,'Total Hard Costs',f$(d.totalHard));cy+=4;
+  cy=sec(cy,'Soft Costs');
+  cy=drow(cy,'Architecture + engineering',f$(d.design),`$${Math.round(d.design/d.homes).toLocaleString()}/unit \xd7 ${d.homes} units`,true);
+  cy=drow(cy,'Misc. professional fees',f$(d.misc),'',false);
+  cy=drow(cy,'Geotech, survey, arborist',f$(d.studies),'Third-party studies',true);
+  cy=drow(cy,'Legal + title',f$(d.legal),'',false);
+  cy=drow(cy,`${d.city||'City'} permits + utility`,f$(d.permit+d.utility),`${d.permitMo}-month permit timeline`,true);
+  cy=drow(cy,"Builder's risk insurance (0.4%)",f$(d.bRisk),'Of total hard cost',false);
+  cy=drow(cy,'Soft cost contingency (10%)',f$(d.softCont),'',true);
+  cy=trow(cy,'Total Soft Costs',f$(d.totalSoft));cy+=4;
+  cy=sec(cy,'Site Work');
+  cy=drow(cy,'Site prep, demo, per-unit allowances',f$(d.totalSite),'Clearing, grading, utility stub-outs',true);
+  cy+=5;cy=trow(cy,'TOTAL CONSTRUCTION COST',f$(d.totalConst));cy+=5;
+  cy=sec(cy,'Cost Metrics');
+  cy=drow(cy,'Cost per unit',f$(Math.round(d.totalConst/d.homes)),'',true);
+  cy=drow(cy,'Cost per SF built',`$${Math.round(d.totalConst/d.totalSF)}/SF`,'',false);
+  cy=drow(cy,'Hard cost %',pct(d.totalHard/d.totalConst),'Of total construction cost',true);
+  cy=drow(cy,'Soft cost %',pct(d.totalSoft/d.totalConst),'',false);
+  footer();
+
+  // ════════════ PAGE 4: FINISHED VALUE ════════════
+  cy=header('Finished Value Analysis');
+  cy=sec(cy,'Value Hierarchy — Phase 1 → 2 → 3');
+  cy=drow(cy,'Phase 1 — AI Cost Engine',d.optValue||'—','AI option estimate (always available)',true);
+  if(d.finValMid)cy=drow(cy,'  Mid-point estimate',f$(d.finValMid),'',false);
+  if(d.finValMarket>0){
+    cy+=3;
+    cy=drow(cy,'Phase 2 — KC Market \$/SF',f$(d.finValMarket),`$${d._psft}/SF \xd7 ${d.totalSF.toLocaleString()} SF  \xb7  ZIP ${d.zip5}`,true);
+    const diff=d.finValMarket-d.finValMid;
+    cy=drow(cy,'  Variance vs AI estimate',`${f$(diff)} ${diff>=0?'▲':'▼'}`,`${pct(Math.abs(diff)/(d.finValMid||1))} difference`,false);
+  }
+  if(d.tiUW){
+    cy+=3;
+    cy=drow(cy,'Phase 3 — Trade-Intel Comps',f$(d.tiUW.gross||d.finValPrimary),'Live KC comps + 8-strategy underwriting',true);
+    if(d.tiComps)cy=drow(cy,'  Townhome comp range',`${f$(d.tiComps.low)} – ${f$(d.tiComps.high)}`,`Base ${f$(d.tiComps.base)}  \xb7  $${d.tiComps.per_sf}/SF  \xb7  ${d.tiComps.count} comps`,false);
+    if(d.tiUW.name)cy=drow(cy,'  Best strategy',d.tiUW.name,`${d.tiUW.units||'—'} units  \xb7  ${(d.tiUW.unit_sf||0).toLocaleString()} SF each`,true);
+    if(d.tiUW.max_offer_base!=null)cy=drow(cy,'  Max offer (base)',f$(d.tiUW.max_offer_base),'At 70% rule + 20% ROC hurdle',false);
+    if(d.tiUW.max_offer_owner!=null)cy=drow(cy,'  Max offer (owner-builder)',f$(d.tiUW.max_offer_owner),'Lower hard cost raises ceiling',true);
+  }
+  cy+=5;cy=trow(cy,'VALUE USED IN PROFORMA',`${f$(d.finValPrimary)}  (${d.valSrc})`);cy+=5;
+  cy=sec(cy,'Selling Costs');
+  cy=drow(cy,'Sales commission (3%)',f$(Math.round(d.finValPrimary*d.saleCommission)),'',true);
+  cy=drow(cy,'Closing costs (1%)',f$(Math.round(d.finValPrimary*d.saleClosing)),'',false);
+  const reetAmt=d.totalSell-Math.round(d.finValPrimary*(d.saleCommission+d.saleClosing));
+  cy=drow(cy,d.isWA?'WA REET (graduated + 0.5% local)':'Transfer tax (1.5%)',f$(reetAmt),d.isWA?'WA graduated REET on each unit sale price':'',true);
+  cy=trow(cy,'Total Selling Costs',f$(d.totalSell));
+  footer();
+
+  // ════════════ PAGE 5: PROFORMA ════════════
+  cy=header('Build-to-Sell Proforma');
+  cy=sec(cy,'Revenue');
+  cy=drow(cy,'Gross revenue (finished value)',f$(d.finValPrimary),`${d.homes} units  \xb7  ${f$(d.ppu)}/unit avg`,true);
+  cy=drow(cy,'Less: selling costs',`(${f$(d.totalSell)})`,'Commission + closing + transfer taxes',false);
+  cy=trow(cy,'Net Revenue',f$(d.finValPrimary-d.totalSell));cy+=4;
+  cy=sec(cy,'Costs');
+  cy=drow(cy,'Total construction cost',`(${f$(d.totalConst)})`,'Hard + soft + site prep',true);
+  cy+=5;cy=trow(cy,'NET PROFIT',f$(d.netProfit));cy+=6;
+  cy=sec(cy,'Return Metrics');
+  // Large ROC display
+  const rocCol=d.roc>=d.minROC?K.green:K.red;
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...K.gray5);
+  doc.text('Return on Cost (ROC)',ML+2,cy+4);
+  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(...rocCol);
+  doc.text(pct(d.roc),PW-MR-2,cy+5.5,{align:'right'});
+  doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(...K.gray4);
+  doc.text(`Hurdle: ${pct(d.minROC)}  \xb7  ${d.roc>=d.minROC?'✓ CLEARS':'✗ BELOW'}`,PW-MR-2,cy+10,{align:'right'});
+  cy+=14;
+  cy=drow(cy,'70% Rule (cost / value)',pct(d.rule70),d.rule70pass?'✓ Passes — basis under 70% of value':'✗ Fails — basis exceeds 70% of value',true);
+  cy=drow(cy,'Profit per unit',f$(Math.round(d.netProfit/d.homes)),'',false);
+  cy=drow(cy,'Profit per SF built',`$${Math.round(d.netProfit/d.totalSF)}/SF`,'',true);
+  cy=drow(cy,'Annualized ROC',pct(d.roc/(d.totalMo/12)),`Over ~${d.totalMo}-month project`,false);
+  cy=drow(cy,'Development timeline',`~${d.totalMo} months`,`Design ${d.monthDesign}mo + Permit ${d.permitMo}mo + Build ${d.monthBuild}mo + Sale ${d.monthSale}mo`,true);
+  cy+=4;
+  if(d.noi>0){
+    cy=sec(cy,'Hold-to-Rent Alternative');
+    cy=drow(cy,'Net Operating Income (NOI)',f$(d.noi),d.rentDesc,true);
+    cy=drow(cy,'Gross yield',pct(d.noi/d.finValPrimary),'NOI / finished value',false);
+    cy=drow(cy,'Simple payback',`${(d.finValPrimary/d.noi).toFixed(1)} years`,'At NOI without appreciation',true);
+    cy=drow(cy,'Recommendation',d.roc>=0.20?'Sell preferred — strong ROC':d.noi/d.finValPrimary>=0.06?'Hold competitive at current yield':'Model with actual debt terms before deciding','',false);
+  }
+  footer();
+
+  // ════════════ PAGE 6: SENSITIVITY TABLE ════════════
+  cy=header('Sensitivity Analysis');
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...K.gray5);
+  const sensDesc='Each cell shows Net Profit and Return on Cost (ROC) for a given land cost and sale price. Colors: green = Grade A (ROC ≥20%, net ≥$250K), blue = Grade B (ROC ≥15%), amber = Grade C (net > 0), red = Grade D.';
+  const sl=doc.splitTextToSize(sensDesc,CW);
+  sl.forEach((l,i)=>doc.text(l,ML,cy+i*4));
+  cy+=sl.length*4+6;
+
+  const landSteps=6,saleSteps=5;
+  const maxLand=Math.round(d.finValPrimary*0.5/10000)*10000;
+  const landPrices=Array.from({length:landSteps},(_,i)=>Math.round(maxLand*i/(landSteps-1)/5000)*5000);
+  const saleFactors=[0.75,0.875,1.0,1.125,1.25];
+  const salePrices=saleFactors.map(f=>Math.round(d.finValPrimary*f/5000)*5000);
+  const colW2=CW/(saleSteps+1),rowH=12,hdrH=10;
+
+  // Header row
+  doc.setFillColor(...K.navy);doc.rect(ML,cy,CW,hdrH,'F');
+  doc.setTextColor(...K.white);doc.setFont('helvetica','bold');doc.setFontSize(7);
+  doc.text('Land Cost ↓  /  Sale Price →',ML+colW2/2,cy+4,{align:'center'});
+  salePrices.forEach((sp,j)=>{
+    const cx2=ML+colW2+j*colW2;
+    doc.setFontSize(7.5);doc.text(f$(sp),cx2+colW2/2,cy+4,{align:'center'});
+    doc.setFontSize(6);doc.setTextColor(180,200,230);
+    const lbl=saleFactors[j]===1.0?'BASE':saleFactors[j]>1?`+${pct(saleFactors[j]-1)}`:`-${pct(1-saleFactors[j])}`;
+    doc.text(lbl,cx2+colW2/2,cy+8.5,{align:'center'});
+    doc.setTextColor(...K.white);
+  });
+
+  landPrices.forEach((lp,i)=>{
+    const ry=cy+hdrH+i*rowH;
+    // row label
+    doc.setFillColor(...K.gray2);doc.rect(ML,ry,colW2,rowH,'F');
+    doc.setTextColor(...K.ink);doc.setFont('helvetica','bold');doc.setFontSize(7.5);
+    doc.text(f$(lp),ML+colW2/2,ry+5,{align:'center'});
+    if(lp===0){doc.setFontSize(5.5);doc.setTextColor(...K.gray4);doc.text('no land cost',ML+colW2/2,ry+9,{align:'center'});}
+    salePrices.forEach((sp,j)=>{
+      const cx2=ML+colW2+j*colW2;
+      const sc2=sellCosts(sp);
+      const cellNet=sp-sc2-d.totalConst-lp;
+      const cellROC=(d.totalConst+lp)>0?cellNet/(d.totalConst+lp):0;
+      let bgCol,txtCol;
+      if(cellROC>=0.20&&cellNet>=250000){bgCol=[220,252,231];txtCol=[22,101,52];}
+      else if(cellROC>=0.15){bgCol=[219,234,254];txtCol=[30,64,175];}
+      else if(cellNet>0){bgCol=[254,243,199];txtCol=[120,53,15];}
+      else{bgCol=[254,226,226];txtCol=[153,27,27];}
+      doc.setFillColor(...bgCol);doc.rect(cx2,ry,colW2,rowH,'F');
+      doc.setTextColor(...txtCol);doc.setFont('helvetica','bold');doc.setFontSize(7.5);
+      doc.text(f$(cellNet),cx2+colW2/2,ry+5,{align:'center'});
+      doc.setFont('helvetica','normal');doc.setFontSize(6.5);
+      doc.text(pct(cellROC),cx2+colW2/2,ry+9.5,{align:'center'});
+    });
+    doc.setDrawColor(...K.gray3);doc.setLineWidth(0.1);
+    doc.line(ML,ry+rowH,ML+CW,ry+rowH);
+  });
+  for(let j=0;j<=saleSteps;j++){const lx=ML+j*colW2;doc.line(lx,cy,lx,cy+hdrH+landSteps*rowH);}
+  cy=cy+hdrH+landSteps*rowH+6;
+
+  // Legend
+  const legend2=[
+    {bg:[220,252,231],fg:[22,101,52],txt:'A: ROC ≥20% and net ≥$250K'},
+    {bg:[219,234,254],fg:[30,64,175],txt:'B: ROC ≥15%'},
+    {bg:[254,243,199],fg:[120,53,15],txt:'C: net > $0'},
+    {bg:[254,226,226],fg:[153,27,27],txt:'D: does not pencil'},
+  ];
+  let lx2=ML;
+  legend2.forEach(item=>{
+    doc.setFillColor(...item.bg);doc.roundedRect(lx2,cy,3,3,0.5,0.5,'F');
+    doc.setTextColor(...item.fg);doc.setFont('helvetica','normal');doc.setFontSize(7);
+    doc.text(item.txt,lx2+5,cy+2.5);
+    lx2+=doc.getTextWidth(item.txt)+12;
+  });
+  cy+=8;
+  doc.setFontSize(6.5);doc.setTextColor(...K.gray4);
+  doc.text('Note: land price = total acquisition cost (purchase price + closing). Construction cost held constant across scenarios.',ML,cy);
+  footer();
+
+  // ════════════ PAGE 7: HOLD/RENT ANALYSIS ════════════
+  cy=header('Hold & Rental Analysis');
+  if(d.noi>0){
+    cy=sec(cy,'HUD SAFMR Rent Estimate');
+    cy=drow(cy,'Rent source','HUD FY2027 Small Area Fair Market Rents (SAFMR)','',true);
+    cy=drow(cy,'ZIP Code',d.zip5,'',false);
+    cy=drow(cy,'Market rent assumption',d.rentDesc,'',true);
+    cy+=4;
+    cy=sec(cy,'Operating Income');
+    const grossRent=Math.round(d.noi/d.noiFactor);
+    cy=drow(cy,'Gross annual rent',f$(grossRent),`${d.homes} units`,true);
+    cy=drow(cy,'Less: vacancy (5%)',`(${f$(Math.round(grossRent*0.05))})`,'',false);
+    cy=drow(cy,'Less: maintenance/upkeep (7%)',`(${f$(Math.round(grossRent*0.07))})`,'',true);
+    cy=drow(cy,'Less: management (8%)',`(${f$(Math.round(grossRent*0.08))})`,'',false);
+    cy=trow(cy,'Net Operating Income (NOI)',f$(d.noi));cy+=4;
+    cy=sec(cy,'Hold Metrics');
+    cy=drow(cy,'Gross yield',pct(d.noi/d.finValPrimary),'NOI / finished value',true);
+    cy=drow(cy,'GRM (Gross Rent Multiplier)',`${(d.finValPrimary/grossRent).toFixed(1)}x`,'Lower is better (target ≤10x)',false);
+    cy=drow(cy,'Simple payback',`${(d.finValPrimary/d.noi).toFixed(1)} years`,'At NOI without appreciation or debt service',true);
+    cy+=4;
+    cy=sec(cy,'Build-to-Sell vs Hold Comparison');
+    cy=drow(cy,'Build-to-sell net profit',f$(d.netProfit),`${pct(d.roc)} ROC over ~${d.totalMo} months`,true);
+    cy=drow(cy,'5-year hold NOI (undiscounted)',f$(d.noi*5),'Without appreciation or financing costs',false);
+    cy=drow(cy,'10-year hold NOI (undiscounted)',f$(d.noi*10),'',true);
+    cy=drow(cy,'Recommendation',d.roc>=0.20?'Sell: strong ROC exceeds hold yield':d.noi/d.finValPrimary>=0.06?'Hold: yield competitive at current comps':'Marginal — model with actual debt terms','',false);
+  }else{
+    cy+=5;doc.setFontSize(9);doc.setTextColor(...K.gray5);
+    doc.text(`HUD SAFMR data not available for ZIP ${d.zip5}.`,ML,cy);cy+=6;
+    doc.setFontSize(8);doc.text('Verify rental rates with local property managers before hold analysis.',ML,cy);cy+=6;
+    doc.setFontSize(7.5);doc.setTextColor(...K.gray4);
+    doc.text('ZIP codes outside the KC SAFMR coverage area require manual rent research.',ML,cy);
+  }
+  footer();
+
+  // ════════════ PAGE 8: RISK REGISTER ════════════
+  cy=header('Risk Register');
+  const hardStops=(d.tiData&&d.tiData.hard_stops)||[];
+  const flags2=(d.tiData&&d.tiData.flags)||[];
+  if(hardStops.length>0){
+    cy=sec(cy,`Hard Stops (${hardStops.length}) — Action Required`);
+    hardStops.forEach(s=>{
+      doc.setFillColor(254,226,226);doc.rect(ML,cy,CW,10,'F');
+      doc.setFillColor(...K.red);doc.rect(ML,cy,2,10,'F');
+      doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(153,27,27);
+      doc.text(s.check||'Hard Stop',ML+5,cy+4);
+      doc.setFont('helvetica','normal');doc.setFontSize(7);
+      const dl=doc.splitTextToSize(s.detail||'',CW-10);
+      dl.forEach((l,li)=>doc.text(l,ML+5,cy+7.5+li*3.5));
+      cy+=10+(Math.max(dl.length-1,0))*3.5+2;
+    });
+    cy+=3;
+  }else{
+    cy=sec(cy,'Hard Stops — None Detected');
+    doc.setFontSize(8);doc.setTextColor(...K.green);
+    doc.text('✓ No hard stops found.',ML+2,cy+4);cy+=10;
+  }
+  if(flags2.length>0){
+    cy=sec(cy,`Flags (${flags2.length}) — Verify Before Proceeding`);
+    flags2.forEach(s=>{
+      doc.setFillColor(254,243,199);doc.rect(ML,cy,CW,10,'F');
+      doc.setFillColor(...K.amber);doc.rect(ML,cy,2,10,'F');
+      doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(120,53,15);
+      doc.text(s.check||'Flag',ML+5,cy+4);
+      doc.setFont('helvetica','normal');doc.setFontSize(7);
+      const dl=doc.splitTextToSize(s.detail||'',CW-10);
+      dl.forEach((l,li)=>doc.text(l,ML+5,cy+7.5+li*3.5));
+      cy+=10+(Math.max(dl.length-1,0))*3.5+2;
+    });
+    cy+=3;
+  }else{
+    cy=sec(cy,'Flags — None Detected');
+    doc.setFontSize(8);doc.setTextColor(...K.green);
+    doc.text('✓ No advisory flags raised.',ML+2,cy+4);cy+=10;
+  }
+  cy=sec(cy,'Standard Development Risk Factors');
+  const risks=[
+    ['Interest rate risk','Construction loan rates may change between analysis and financing close. Model at current rate + 100bps buffer.'],
+    ['Cost escalation','Hard cost estimates anchored to Q4 2026 KC data. Build in 10% buffer for materials and labor volatility.'],
+    ['Permit timeline',`${d.permitMo}-month estimate. KC average is 8-14 months for ${d.homes}-unit projects. ADU/MH permits may differ.`],
+    ['Market absorption','Finished value assumes current market conditions at time of sale. Verify with a licensed MAI appraiser.'],
+    ['Zoning/entitlement','WA middle housing mandates (HB 1110/1337) may face legal challenges or local implementation delays.'],
+  ];
+  risks.forEach((r,i)=>{
+    if(cy>PH-50)return;
+    doc.setFillColor(i%2===0?K.gray1[0]:255,i%2===0?K.gray1[1]:255,i%2===0?K.gray1[2]:255);
+    doc.rect(ML,cy,CW,9,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...K.gray5);
+    doc.text(r[0],ML+2,cy+4);
+    doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(...K.gray4);
+    const rl=doc.splitTextToSize(r[1],CW-55);
+    doc.text(rl[0]||'',ML+2,cy+7.5);
+    cy+=9;
+  });
+  footer();
+
+  // ════════════ PAGE 9: DISCLAIMER ════════════
+  cy=header('Professional Disclosure & Disclaimer');
+  cy=sec(cy,'Nature of This Report');
+  const disc='This Feasibility Study Report was generated by ArchDraw Intel, an AI-assisted development intelligence tool. The analysis is intended solely as a preliminary screening tool to assist the owner and their advisors in evaluating the development potential of the subject property.';
+  const dl2=doc.splitTextToSize(disc,CW);
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...K.gray5);
+  dl2.forEach(l=>{doc.text(l,ML,cy);cy+=4.5;});cy+=4;
+  cy=sec(cy,'Limitations');
+  const limits=[
+    'This report does not constitute a licensed real estate appraisal, engineering analysis, environmental assessment, or legal opinion.',
+    'Construction cost estimates are based on published KC-area contractor studies and BLS PPI indices as of Q4 2026. Actual costs will vary with site conditions, labor markets, and contractor bids.',
+    'Zoning and entitlement data is sourced from AI analysis of publicly available municipal codes. Verify all zoning determinations with the local jurisdiction before making a purchase decision.',
+    'Market value estimates (Phases 1-3) are for preliminary screening only. Commission a licensed MAI appraisal before submitting any offer or securing financing.',
+    'Trade-Intel comps data (Phase 3) is from automated KC parcel analysis subject to a 3-day freshness cycle.',
+    'This report does not account for existing encumbrances, title defects, environmental hazards, or other site-specific conditions.',
+  ];
+  limits.forEach((l,i)=>{
+    const ls=doc.splitTextToSize(`${i+1}. ${l}`,CW-4);
+    doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...K.gray5);
+    ls.forEach(line=>{doc.text(line,ML+2,cy);cy+=4;});cy+=2;
+  });
+  cy+=4;
+  cy=sec(cy,'Professional Review Required');
+  const proReq='All drawings, analyses, and feasibility projections generated by ArchDraw Intel must be reviewed, verified, and stamped by a Registered Design Professional (RDP) — a licensed architect or engineer — before submission for permitting, financing, or regulatory review. ArchDraw Intel does not constitute architectural, engineering, or development consulting services.';
+  const prl=doc.splitTextToSize(proReq,CW);
+  doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...K.ink);
+  prl.forEach(l=>{doc.text(l,ML,cy);cy+=4.5;});cy+=6;
+  // Signature block
+  doc.setFillColor(...K.gray1);doc.roundedRect(ML,cy,CW,30,2,2,'F');
+  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...K.gray5);
+  doc.text('Report generated by:',ML+5,cy+7);
+  doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...K.ink);
+  doc.text('ArchDraw Intel — AI Development Intelligence',ML+5,cy+13);
+  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...K.gray5);
+  doc.text(`Subject property: ${d.address||'—'}`,ML+5,cy+19);
+  doc.text(`Report date: ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}`,ML+5,cy+24);
+  cy+=32;
+  doc.setFontSize(7.5);doc.setTextColor(...K.gray4);
+  doc.text('Reviewer (RDP): ___________________________________   License #: _______________   Date: __________',ML+5,cy);
+  footer();
+
+  // ── Save ──
+  const fname=`ArchDraw-Feasibility-${(d.address||'report').replace(/[^a-zA-Z0-9]/g,'-').replace(/-+/g,'-').substring(0,40)}-${new Date().toISOString().substring(0,10)}.pdf`;
+  doc.save(fname);
 }
 
 adiInitAuth();
