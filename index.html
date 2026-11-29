@@ -4417,7 +4417,8 @@ async function runPhase_feasibility(){
   const totalSF=plan.meta.totalSqFt||opt.sf||2000;
   const lotSF=adiLotSF(z);
   const city=z.jurisdiction||z.city||'';
-  const zip5=(z.zip||'').substring(0,5);
+  const _zipFromAddr=(S.addr||'').match(/\b(\d{5})\b/);
+  const zip5=(z.zip||(z.zipCode)||(_zipFromAddr&&_zipFromAddr[1])||'').substring(0,5);
   const isWA=(z.state||'').toUpperCase()==='WA';
 
   function parseMoney(s){
@@ -4636,6 +4637,19 @@ function generateFeasibilityPDF(){
   const gradeK=g=>({A:K.green,B:K.blue,C:K.amber,D:K.red}[g]||K.red);
   const f$=n=>n>=1000000?`$${(n/1000000).toFixed(2)}M`:n>=-1000000?`$${Math.round(n/1000)}K`:`-$${Math.round(-n/1000)}K`;
   const pct=n=>`${(n*100).toFixed(1)}%`;
+  // jsPDF Helvetica is Latin-1 only — strip/replace unsupported Unicode
+  const safe=s=>String(s||'')
+    .replace(/→/g,'->').replace(/←/g,'<-')
+    .replace(/≥/g,'>=').replace(/≤/g,'<=')
+    .replace(/≧/g,'>=').replace(/≦/g,'<=')
+    .replace(/✓/g,'[OK]').replace(/✗/g,'[X]')
+    .replace(/▲/g,'^').replace(/▼/g,'v')
+    .replace(/—/g,'-').replace(/–/g,'-')
+    .replace(/’/g,"'").replace(/‘/g,"'")
+    .replace(/“/g,'"').replace(/”/g,'"')
+    .replace(/×/g,'x').replace(/·/g,'.')
+    .replace(/•/g,'*').replace(/±/g,'+/-')
+    .replace(/[^\x00-\xff]/g,'?');
   const TOTAL_PAGES=9;
   let pageNum=0;
 
@@ -4702,6 +4716,7 @@ function generateFeasibilityPDF(){
 
   // ── Section divider ──
   function sec(y,text){
+    text=safe(text);
     doc.setFillColor(...K.blue);
     doc.rect(ML,y,1.5,4.5,'F');
     doc.setTextColor(...K.blue);
@@ -4717,6 +4732,7 @@ function generateFeasibilityPDF(){
 
   // ── Data row ──
   function drow(y,label,value,note,shade){
+    label=safe(label);value=safe(value);note=safe(note||'');
     const rh=note?8.5:6.5;
     if(shade){doc.setFillColor(...K.gray1);doc.rect(ML,y-0.5,CW,rh,'F');}
     doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...K.gray5);
@@ -4732,6 +4748,7 @@ function generateFeasibilityPDF(){
 
   // ── Total row ──
   function trow(y,label,value){
+    label=safe(label);value=safe(value);
     doc.setFillColor(...K.gray2);doc.rect(ML,y,CW,7,'F');
     doc.setDrawColor(...K.gray3);doc.setLineWidth(0.3);
     doc.line(ML,y,PW-MR,y);doc.line(ML,y+7,PW-MR,y+7);
@@ -4906,7 +4923,7 @@ function generateFeasibilityPDF(){
   doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(...rocCol);
   doc.text(pct(d.roc),PW-MR-2,cy+5.5,{align:'right'});
   doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(...K.gray4);
-  doc.text(`Hurdle: ${pct(d.minROC)}  \xb7  ${d.roc>=d.minROC?'✓ CLEARS':'✗ BELOW'}`,PW-MR-2,cy+10,{align:'right'});
+  doc.text(`Hurdle: ${pct(d.minROC)}  /  ${d.roc>=d.minROC?"CLEARS":"BELOW"}`,PW-MR-2,cy+10,{align:'right'});
   cy+=14;
   cy=drow(cy,'70% Rule (cost / value)',pct(d.rule70),d.rule70pass?'✓ Passes — basis under 70% of value':'✗ Fails — basis exceeds 70% of value',true);
   cy=drow(cy,'Profit per unit',f$(Math.round(d.netProfit/d.homes)),'',false);
@@ -4926,7 +4943,7 @@ function generateFeasibilityPDF(){
   // ════════════ PAGE 6: SENSITIVITY TABLE ════════════
   cy=header('Sensitivity Analysis');
   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...K.gray5);
-  const sensDesc='Each cell shows Net Profit and Return on Cost (ROC) for a given land cost and sale price. Colors: green = Grade A (ROC ≥20%, net ≥$250K), blue = Grade B (ROC ≥15%), amber = Grade C (net > 0), red = Grade D.';
+  const sensDesc=safe('Each cell shows Net Profit and Return on Cost (ROC) for a given land cost and sale price. Colors: green = Grade A (ROC >=20%, net >=$250K), blue = Grade B (ROC >=15%), amber = Grade C (net > 0), red = Grade D.');
   const sl=doc.splitTextToSize(sensDesc,CW);
   sl.forEach((l,i)=>doc.text(l,ML,cy+i*4));
   cy+=sl.length*4+6;
@@ -4941,7 +4958,7 @@ function generateFeasibilityPDF(){
   // Header row
   doc.setFillColor(...K.navy);doc.rect(ML,cy,CW,hdrH,'F');
   doc.setTextColor(...K.white);doc.setFont('helvetica','bold');doc.setFontSize(7);
-  doc.text('Land Cost ↓  /  Sale Price →',ML+colW2/2,cy+4,{align:'center'});
+  doc.text('Land Cost  /  Sale Price ->',ML+colW2/2,cy+4,{align:'center'});
   salePrices.forEach((sp,j)=>{
     const cx2=ML+colW2+j*colW2;
     doc.setFontSize(7.5);doc.text(f$(sp),cx2+colW2/2,cy+4,{align:'center'});
@@ -4982,8 +4999,8 @@ function generateFeasibilityPDF(){
 
   // Legend
   const legend2=[
-    {bg:[220,252,231],fg:[22,101,52],txt:'A: ROC ≥20% and net ≥$250K'},
-    {bg:[219,234,254],fg:[30,64,175],txt:'B: ROC ≥15%'},
+    {bg:[220,252,231],fg:[22,101,52],txt:'A: ROC >=20% and net >=$250K'},
+    {bg:[219,234,254],fg:[30,64,175],txt:'B: ROC >=15%'},
     {bg:[254,243,199],fg:[120,53,15],txt:'C: net > $0'},
     {bg:[254,226,226],fg:[153,27,27],txt:'D: does not pencil'},
   ];
@@ -5053,7 +5070,7 @@ function generateFeasibilityPDF(){
   }else{
     cy=sec(cy,'Hard Stops — None Detected');
     doc.setFontSize(8);doc.setTextColor(...K.green);
-    doc.text('✓ No hard stops found.',ML+2,cy+4);cy+=10;
+    doc.text('[OK] No hard stops found.',ML+2,cy+4);cy+=10;
   }
   if(flags2.length>0){
     cy=sec(cy,`Flags (${flags2.length}) — Verify Before Proceeding`);
@@ -5071,7 +5088,7 @@ function generateFeasibilityPDF(){
   }else{
     cy=sec(cy,'Flags — None Detected');
     doc.setFontSize(8);doc.setTextColor(...K.green);
-    doc.text('✓ No advisory flags raised.',ML+2,cy+4);cy+=10;
+    doc.text('[OK] No advisory flags raised.',ML+2,cy+4);cy+=10;
   }
   cy=sec(cy,'Standard Development Risk Factors');
   const risks=[
@@ -5117,7 +5134,7 @@ function generateFeasibilityPDF(){
   });
   cy+=4;
   cy=sec(cy,'Professional Review Required');
-  const proReq='All drawings, analyses, and feasibility projections generated by ArchDraw Intel must be reviewed, verified, and stamped by a Registered Design Professional (RDP) — a licensed architect or engineer — before submission for permitting, financing, or regulatory review. ArchDraw Intel does not constitute architectural, engineering, or development consulting services.';
+  const proReq=safe('All drawings, analyses, and feasibility projections generated by ArchDraw Intel must be reviewed, verified, and stamped by a Registered Design Professional (RDP) - a licensed architect or engineer - before submission for permitting, financing, or regulatory review. ArchDraw Intel does not constitute architectural, engineering, or development consulting services.');
   const prl=doc.splitTextToSize(proReq,CW);
   doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...K.ink);
   prl.forEach(l=>{doc.text(l,ML,cy);cy+=4.5;});cy+=6;
@@ -5126,9 +5143,9 @@ function generateFeasibilityPDF(){
   doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...K.gray5);
   doc.text('Report generated by:',ML+5,cy+7);
   doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...K.ink);
-  doc.text('ArchDraw Intel — AI Development Intelligence',ML+5,cy+13);
+  doc.text('ArchDraw Intel - AI Development Intelligence',ML+5,cy+13);
   doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...K.gray5);
-  doc.text(`Subject property: ${d.address||'—'}`,ML+5,cy+19);
+  doc.text(safe(`Subject property: ${d.address||''}`),ML+5,cy+19);
   doc.text(`Report date: ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}`,ML+5,cy+24);
   cy+=32;
   doc.setFontSize(7.5);doc.setTextColor(...K.gray4);
