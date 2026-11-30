@@ -487,8 +487,8 @@
       "host": "data.austintexas.gov",
       "name": "Issued Construction Permits",
       "registryKey": "austin",
-      "rowsUpdatedAt": 1795957678,
-      "viewLastModified": 1795955682
+      "rowsUpdatedAt": 1796043442,
+      "viewLastModified": 1796042175
     },
     "data.cityofchicago.org:ydr8-5enu": {
       "addressFieldGuess": "location",
@@ -1234,13 +1234,13 @@
         }
       ],
       "datasetId": "ydr8-5enu",
-      "description": "<b>Note, 10/27/2026:</b> We have added a RESIDENTIAL_UNIT_CHANGE column. See <a href=\"https://data.cityofchicago.org/stories/s/at9p-zwgd\" target=\"_blank\">this post</a> for more details.\n\nThis dataset includes information about building permits issued by the City of Chicago from 2006 to the present, excluding permits that have been voided or revoked after issuance. Most types of permits are issued subject to payment of the applicable permit fee. Work under a permit may not begin until the applicable permit fee is paid. \n\nFor more information about building permits, see http://www.chicago.gov/pe",
+      "description": "Building permits issued by the City of Chicago from 2006 to the present, excluding permits that have been voided or revoked after issuance. Most types of permits are issued subject to payment of the applicable permit fee. Work under a permit may not begin until the applicable permit fee is paid. \n\nFor more information about building permits, see http://www.chicago.gov/permit.",
       "geoFieldGuess": "location",
       "host": "data.cityofchicago.org",
       "name": "Building Permits",
       "registryKey": "chicago",
-      "rowsUpdatedAt": 1795873073,
-      "viewLastModified": 1793135810
+      "rowsUpdatedAt": 1796046745,
+      "viewLastModified": 1796068337
     },
     "data.cityofnewyork.us:ipu4-2q9a": {
       "addressFieldGuess": null,
@@ -1613,8 +1613,8 @@
       "host": "data.cityofnewyork.us",
       "name": "DOB Permit Issuance",
       "registryKey": "nyc",
-      "rowsUpdatedAt": 1795912037,
-      "viewLastModified": 1795908652
+      "rowsUpdatedAt": 1796000760,
+      "viewLastModified": 1795996647
     },
     "data.everettwa.gov:3w3u-656c": {
       "addressFieldGuess": "siteaddress",
@@ -1753,8 +1753,8 @@
       "host": "data.everettwa.gov",
       "name": "Trakit Permits",
       "registryKey": "everett",
-      "rowsUpdatedAt": 1795950972,
-      "viewLastModified": 1795950944
+      "rowsUpdatedAt": 1796037357,
+      "viewLastModified": 1796037343
     },
     "data.sandiegocounty.gov:dyzh-7eat": {
       "addressFieldGuess": "full_address",
@@ -2539,7 +2539,7 @@
       "host": "data.sfgov.org",
       "name": "Building Permits",
       "registryKey": "sf",
-      "rowsUpdatedAt": 1795959482,
+      "rowsUpdatedAt": 1796045353,
       "viewLastModified": 1790199063
     },
     "internal.open.piercecountywa.gov:nhnt-v7ka": {
