@@ -4637,7 +4637,6 @@ function generateFutureProofXLSX(){
   function waReet(p){let t=0,pr=0;for(const[lim,r]of REET){const s=Math.min(p,lim)-pr;if(s<=0)break;t+=s*r;pr=lim;if(p<=lim)break;}return t;}
   function irrCalc(cfs){if(!cfs.some(c=>c>0)||!cfs.some(c=>c<0))return null;let r=.08/12;for(let i=0;i<300;i++){let n=0,dn=0;cfs.forEach((cf,t)=>{const pv=Math.pow(1+r,-t);n+=cf*pv;dn-=t*cf*pv/(1+r);});if(Math.abs(dn)<1e-14)break;const dl=n/dn;r-=dl;if(r<-.5)r=.001;if(Math.abs(dl)<1e-10)break;}return Math.pow(1+r,12)-1;}
 
-  // Base scenario anchored to analyzed property
   const baseHardRate=d.hardRate||255;
   const baseSaleMkt=Math.round((d.finValPrimary||0)/Math.max(d.homes||6,1)/10000)*10000||870000;
   const baseUnits=Math.max(d.homes||6,Math.ceil(LOT_AC*18));
@@ -4671,7 +4670,6 @@ function generateFutureProofXLSX(){
     const{units,sfPU,hardSF,demo,site,front,hCont,sale,land,permitMo,buildMo,sellMo,ltc,rate,pts,sCont,dFee}=sc;
     const totalSF=units*sfPU;
     const holdMo=permitMo+buildMo;const totMo=holdMo+sellMo;const moR=rate/12;
-    const minUnits=Math.ceil(LOT_AC*18);
     const affReq=units*F.affordShare;const affOS=Math.floor(affReq);const affFr=affReq-affOS;const mktU=units-affOS;
     const landClose=land*F.closing;const acqTot=land+landClose+F.dd;
     const vert=units*sfPU*hardSF;const hBase=demo+site+front+vert;const hCA=hBase*hCont;const hTot=hBase+hCA;
@@ -4713,191 +4711,184 @@ function generateFutureProofXLSX(){
     const eqMult=eqDrawn>0?(eqDrawn+profit)/eqDrawn:null;
     const passPOC=poc>=TH.pocMin;const passMgn=margin>=TH.marginMin;const passIRR=levIRR!==null&&levIRR>=TH.irrMin;
     const verdict=passPOC&&passMgn&&passIRR?"GO":poc>=TH.stressPoc&&profit>0?"MARGINAL":"NO-GO";
-    return{sc,units,sfPU,totalSF,minUnits,mktU,affOS,affFr,holdMo,totMo,
+    return{sc,units,sfPU,totalSF,mktU,affOS,affFr,holdMo,totMo,
       acqTot,land,landClose,hTot,hBase,hCA,demo,site,front,vert,
-      sTot,sBase,sCA,ae,tif:tif,pkFee,fireFee,schFee,wsFee,affFee,bgFee,bldRisk,legal,propTax,utils,
+      sTot,sBase,sCA,ae,tif,pkFee,fireFee,schFee,wsFee,affFee,bgFee,bldRisk,legal,propTax,utils,
       devFeeAmt,costBF,loanCom,ptsAmt,eqBF,eqDrawn,totInt,peakLoan,totCost,
       grossSales,dispC,netSales,profit,poc,margin,levIRR,unlIRR,eqMult,
       passPOC,passMgn,passIRR,verdict};
   }
 
   const RR=SCENS.map(computeSc);
-
-  // ── Build workbook ──
   const WB=XLSX.utils.book_new();
-  const $k=v=>v===null||v===undefined||isNaN(v)?'N/A':'$'+Math.round(v).toLocaleString();
-  const $p=v=>v===null||v===undefined||isNaN(v)?'N/A':(v*100).toFixed(1)+'%';
+  const $k=v=>v===null||v===undefined||isNaN(v)?"N/A":"$"+Math.round(v).toLocaleString();
+  const $p=v=>v===null||v===undefined||isNaN(v)?"N/A":(v*100).toFixed(1)+"%";
 
-  // ── Sheet 1: Inputs ──
   const inRows=[
-    ['FUTURE PROOF INFILL CALCULATOR — INPUTS','','',''],
-    ['Property',d.address||'—','',''],
-    ['Lot SF',LOT_SF,'',''],
-    ['Lot acres',LOT_AC.toFixed(4),'',''],
-    ['Zone',d.zone||'MUR-45','',''],
-    ['Min density (du/ac)',18,'',''],
-    ['Existing houses to demo',1,'',''],
-    ['','','',''],
-    ['FEES & RATES','Value','Unit','Source'],
-    ['Land closing',F.closing*100+'%','of land',''],
-    ['Due diligence',$k(F.dd),'',''],
-    ['A&E (first 4 units)',$k(F.ae4),'','SMC'],
-    ['A&E per unit over 4',$k(F.aeExtra),'','SMC'],
-    ['Permits, plan review',$k(F.permits),'','Shoreline'],
-    ['Transportation impact fee',$k(F.tif)+'/unit','','Shoreline TIF 2024'],
-    ['Park impact fee (>=1500 SF)',$k(F.parkLg)+'/unit','','Shoreline parks'],
-    ['Park impact fee (<1500 SF)',$k(F.parkSm)+'/unit','','Shoreline parks'],
-    ['Fire impact fee','$'+F.fire+'/SF','','Shoreline fire'],
-    ['School impact fee',$k(F.school)+'/unit','','Shoreline schools'],
-    ['Water/sewer connection',$k(F.waterSewer)+'/unit','','SPU estimate'],
-    ['Affordable housing share',F.affordShare*100+'%','of units','SMC §17C.110'],
-    ['Affordable fee in lieu (whole unit)',$k(F.affordFee)+'/unit','','SMC FEE.050 MUR-45'],
-    ['Built Green certification',$k(F.builtGreen)+'/unit','','Shoreline req'],
-    ['Builders risk + GL',F.bldRisk*100+'%','of hard',''],
-    ['Legal (base)',$k(F.legalBase),'',''],
-    ['Legal (per unit)',$k(F.legalPerUnit),'',''],
-    ['Property tax rate',F.propTaxRate*100+'%','annual of land',''],
-    ['Utilities holding',$k(F.utilitiesMo)+'/mo','',''],
-    ['Sales commission',F.salesComm*100+'%','of sale',''],
-    ['Seller escrow + title',F.escrow*100+'%','of sale',''],
-    ['Local REET',F.localREET*100+'%','of sale','Shoreline'],
-    ['WA REET tier 1 (<=$525K)','1.1%','','RCW 82.45'],
-    ['WA REET tier 2 (<=$1.525M)','1.28%','','RCW 82.45'],
-    ['WA REET tier 3 (<=$3.025M)','2.75%','','RCW 82.45'],
-    ['WA REET tier 4 (>$3.025M)','3.0%','','RCW 82.45'],
-    ['','','',''],
-    ['THRESHOLDS','Min','',''],
-    ['Base profit on cost',TH.pocMin*100+'%','',''],
-    ['Base margin on sales',TH.marginMin*100+'%','',''],
-    ['Levered IRR',TH.irrMin*100+'%','',''],
-    ['Stressed profit on cost min',TH.stressPoc*100+'%','',''],
+    ["FUTURE PROOF INFILL CALCULATOR — INPUTS","","",""],
+    ["Property",d.address||"—","",""],
+    ["Lot SF",LOT_SF,"",""],
+    ["Lot acres",LOT_AC.toFixed(4),"",""],
+    ["Zone",d.zone||"MUR-45","",""],
+    ["Min density (du/ac)",18,"",""],
+    ["","","",""],
+    ["FEES & RATES","Value","Unit","Source"],
+    ["Land closing",F.closing*100+"%","of land",""],
+    ["Due diligence",$k(F.dd),"",""],
+    ["A&E (first 4 units)",$k(F.ae4),"","SMC"],
+    ["A&E per unit over 4",$k(F.aeExtra),"","SMC"],
+    ["Permits, plan review",$k(F.permits),"","Shoreline"],
+    ["Transportation impact fee",$k(F.tif)+"/unit","","Shoreline TIF 2024"],
+    ["Park impact fee (>=1500 SF)",$k(F.parkLg)+"/unit","","Shoreline parks"],
+    ["Park impact fee (<1500 SF)",$k(F.parkSm)+"/unit","","Shoreline parks"],
+    ["Fire impact fee","$"+F.fire+"/SF","","Shoreline fire"],
+    ["School impact fee",$k(F.school)+"/unit","","Shoreline schools"],
+    ["Water/sewer connection",$k(F.waterSewer)+"/unit","","SPU estimate"],
+    ["Affordable housing share",F.affordShare*100+"%","of units","SMC 17C.110"],
+    ["Affordable fee in lieu (whole unit)",$k(F.affordFee)+"/unit","","SMC FEE.050 MUR-45"],
+    ["Built Green certification",$k(F.builtGreen)+"/unit","","Shoreline req"],
+    ["Builders risk + GL",F.bldRisk*100+"%","of hard",""],
+    ["Legal (base)",$k(F.legalBase),"",""],
+    ["Legal (per unit)",$k(F.legalPerUnit),"",""],
+    ["Property tax rate",F.propTaxRate*100+"%","annual of land",""],
+    ["Utilities holding",$k(F.utilitiesMo)+"/mo","",""],
+    ["Sales commission",F.salesComm*100+"%","of sale",""],
+    ["Seller escrow + title",F.escrow*100+"%","of sale",""],
+    ["Local REET",F.localREET*100+"%","of sale","Shoreline"],
+    ["WA REET tier 1 (<=525K)","1.1%","","RCW 82.45"],
+    ["WA REET tier 2 (<=1.525M)","1.28%","","RCW 82.45"],
+    ["WA REET tier 3 (<=3.025M)","2.75%","","RCW 82.45"],
+    ["WA REET tier 4 (>3.025M)","3.0%","","RCW 82.45"],
+    ["","","",""],
+    ["THRESHOLDS","Min","",""],
+    ["Base profit on cost",TH.pocMin*100+"%","",""],
+    ["Base margin on sales",TH.marginMin*100+"%","",""],
+    ["Levered IRR",TH.irrMin*100+"%","",""],
+    ["Stressed profit on cost min",TH.stressPoc*100+"%","",""],
   ];
   const wsIn=XLSX.utils.aoa_to_sheet(inRows);
-  wsIn['!cols']=[{wch:35},{wch:18},{wch:12},{wch:22}];
-  XLSX.utils.book_append_sheet(WB,wsIn,'Inputs');
+  wsIn["!cols"]=[{wch:35},{wch:18},{wch:12},{wch:22}];
+  XLSX.utils.book_append_sheet(WB,wsIn,"Inputs");
 
-  // ── Scenario sheets ──
   RR.forEach((r,i)=>{
     const rows=[
-      [r.sc.name,'',''],
-      ['Property',d.address||'—',''],
-      ['Units',r.units,''],
-      ['SF per unit',r.sfPU,''],
-      ['Total finished SF',r.totalSF,''],
-      ['Hard cost / SF','$'+r.sc.hardSF,''],
-      ['Sale price / mkt unit',$k(r.sc.sale),''],
-      ['Land price',$k(r.land),''],
-      ['Hold period (mo)',r.holdMo,'permit+build'],
-      ['Total project (mo)',r.totMo,''],
-      ['Verdict',r.verdict,''],
-      ['','',''],
-      ['ACQUISITION','',''],
-      ['Land',$k(r.land),''],
-      ['Closing (1%)',$k(r.landClose),''],
-      ['Due diligence',$k(F.dd),''],
-      ['Acquisition Total',$k(r.acqTot),''],
-      ['','',''],
-      ['HARD COSTS','',''],
-      ['Demo (1 house)',$k(r.demo),''],
-      ['Site work',$k(r.site),''],
-      ['Frontage / ROW',$k(r.front),''],
-      ['Vertical ('+r.units+' units × '+r.sfPU+' SF × $'+r.sc.hardSF+'/SF)',$k(r.vert),''],
-      ['Hard contingency ('+Math.round(r.sc.hCont*100)+'%)',$k(r.hCA),''],
-      ['Hard Total',$k(r.hTot),''],
-      ['','',''],
-      ['SOFT COSTS','',''],
-      ['Architecture & Engineering',$k(r.ae),'first 4 units $95K + extras $15K each'],
-      ['Permits, plan review',$k(F.permits),''],
-      ['Transportation impact fee',$k(r.tif),'$5,438/unit'],
-      ['Park impact fee',$k(r.pkFee),r.sfPU>=1500?'$6,412/unit (>=1500 SF)':'$4,460/unit (<1500 SF)'],
-      ['Fire impact fee',$k(r.fireFee),'$1.34/SF'],
-      ['School impact fee',$k(r.schFee),'$5,000/unit'],
-      ['Water / sewer connections',$k(r.wsFee),'$12,000/unit'],
-      ['Affordable housing fee ('+r.affFr.toFixed(2)+' fractional units)',$k(r.affFee),'$272,038/whole unit'],
-      ['Built Green certification',$k(r.bgFee),'$3,000/unit'],
-      ['Builders risk + GL (1.5%)',$k(r.bldRisk),'of hard total'],
-      ['Legal',$k(r.legal),'$20K base + $2K/unit'],
-      ['Property tax during hold',$k(r.propTax),'1.05%/yr × land × '+r.holdMo+' mo'],
-      ['Holding utilities',$k(r.utils),'$300/mo × '+r.holdMo+' mo'],
-      ['Soft contingency ('+Math.round(r.sc.sCont*100)+'%)',$k(r.sCA),''],
-      ['Soft Total',$k(r.sTot),''],
-      ['','',''],
-      ['Developer Fee ('+Math.round(r.sc.dFee*100)+'% of hard+soft)',$k(r.devFeeAmt),''],
-      ['Cost Before Financing',$k(r.costBF),''],
-      ['','',''],
-      ['FINANCING','',''],
-      ['Loan commitment ('+Math.round(r.sc.ltc*100)+'% LTC)',$k(r.loanCom),''],
-      ['Loan points (1.5%)',$k(r.ptsAmt),''],
-      ['Interest ('+r.sc.rate*100+'% / '+r.holdMo+' mo hold)',$k(r.totInt),'monthly simulation'],
-      ['Peak loan balance',$k(r.peakLoan),''],
-      ['Equity before loan',$k(r.eqBF),''],
-      ['Equity drawn',$k(r.eqDrawn),''],
-      ['TOTAL DEVELOPMENT COST',$k(r.totCost),''],
-      ['','',''],
-      ['REVENUE','',''],
-      ['Market units × '+$k(r.sc.sale),$k(r.grossSales),''],
-      ['Disposition costs (REET + comm + escrow)','('+$k(r.dispC)+')',''],
-      ['Net Sales Proceeds',$k(r.netSales),''],
-      ['','',''],
-      ['RETURNS','',''],
-      ['Net Profit',$k(r.profit),''],
-      ['Profit on Cost',$p(r.poc),'min 18% → '+(r.passPOC?'PASS':'FAIL')],
-      ['Margin on Sales',$p(r.margin),'min 15% → '+(r.passMgn?'PASS':'FAIL')],
-      ['Levered IRR',r.levIRR!==null?$p(r.levIRR):'N/A','min 20% → '+(r.passIRR?'PASS':'FAIL')],
-      ['Unlevered IRR',r.unlIRR!==null?$p(r.unlIRR):'N/A',''],
-      ['Equity Multiple',r.eqMult!==null?r.eqMult.toFixed(2)+'x':'N/A',''],
-      ['Peak Equity',$k(r.eqDrawn),''],
-      ['Peak Loan',$k(r.peakLoan),''],
-      ['','',''],
-      ['VERDICT',r.verdict,''],
+      [r.sc.name,"",""],
+      ["Property",d.address||"—",""],
+      ["Units",r.units,""],
+      ["SF per unit",r.sfPU,""],
+      ["Total finished SF",r.totalSF,""],
+      ["Hard cost / SF","$"+r.sc.hardSF,""],
+      ["Sale price / mkt unit",$k(r.sc.sale),""],
+      ["Land price",$k(r.land),""],
+      ["Hold period (mo)",r.holdMo,"permit+build"],
+      ["Total project (mo)",r.totMo,""],
+      ["Verdict",r.verdict,""],
+      ["","",""],
+      ["ACQUISITION","",""],
+      ["Land",$k(r.land),""],
+      ["Closing (1%)",$k(r.landClose),""],
+      ["Due diligence",$k(F.dd),""],
+      ["Acquisition Total",$k(r.acqTot),""],
+      ["","",""],
+      ["HARD COSTS","",""],
+      ["Demo (1 house)",$k(r.demo),""],
+      ["Site work",$k(r.site),""],
+      ["Frontage / ROW",$k(r.front),""],
+      ["Vertical ("+r.units+" units x "+r.sfPU+" SF x $"+r.sc.hardSF+"/SF)",$k(r.vert),""],
+      ["Hard contingency ("+Math.round(r.sc.hCont*100)+"%)",$k(r.hCA),""],
+      ["Hard Total",$k(r.hTot),""],
+      ["","",""],
+      ["SOFT COSTS","",""],
+      ["Architecture & Engineering",$k(r.ae),"first 4 units $95K + extras $15K each"],
+      ["Permits, plan review",$k(F.permits),""],
+      ["Transportation impact fee",$k(r.tif),"$5,438/unit"],
+      ["Park impact fee",$k(r.pkFee),r.sfPU>=1500?"$6,412/unit (>=1500 SF)":"$4,460/unit (<1500 SF)"],
+      ["Fire impact fee",$k(r.fireFee),"$1.34/SF"],
+      ["School impact fee",$k(r.schFee),"$5,000/unit"],
+      ["Water / sewer connections",$k(r.wsFee),"$12,000/unit"],
+      ["Affordable housing fee ("+r.affFr.toFixed(2)+" fractional units)",$k(r.affFee),"$272,038/whole unit"],
+      ["Built Green certification",$k(r.bgFee),"$3,000/unit"],
+      ["Builders risk + GL (1.5%)",$k(r.bldRisk),"of hard total"],
+      ["Legal",$k(r.legal),"$20K base + $2K/unit"],
+      ["Property tax during hold",$k(r.propTax),"1.05%/yr x land x "+r.holdMo+" mo"],
+      ["Holding utilities",$k(r.utils),"$300/mo x "+r.holdMo+" mo"],
+      ["Soft contingency ("+Math.round(r.sc.sCont*100)+"%)",$k(r.sCA),""],
+      ["Soft Total",$k(r.sTot),""],
+      ["","",""],
+      ["Developer Fee ("+Math.round(r.sc.dFee*100)+"% of hard+soft)",$k(r.devFeeAmt),""],
+      ["Cost Before Financing",$k(r.costBF),""],
+      ["","",""],
+      ["FINANCING","",""],
+      ["Loan commitment ("+Math.round(r.sc.ltc*100)+"% LTC)",$k(r.loanCom),""],
+      ["Loan points (1.5%)",$k(r.ptsAmt),""],
+      ["Interest ("+r.sc.rate*100+"% / "+r.holdMo+" mo hold)",$k(r.totInt),"monthly simulation"],
+      ["Peak loan balance",$k(r.peakLoan),""],
+      ["Equity before loan",$k(r.eqBF),""],
+      ["Equity drawn",$k(r.eqDrawn),""],
+      ["TOTAL DEVELOPMENT COST",$k(r.totCost),""],
+      ["","",""],
+      ["REVENUE","",""],
+      ["Market units x "+$k(r.sc.sale),$k(r.grossSales),""],
+      ["Disposition costs (REET + comm + escrow)","("+$k(r.dispC)+")",""],
+      ["Net Sales Proceeds",$k(r.netSales),""],
+      ["","",""],
+      ["RETURNS","",""],
+      ["Net Profit",$k(r.profit),""],
+      ["Profit on Cost",$p(r.poc),"min 18% -> "+(r.passPOC?"PASS":"FAIL")],
+      ["Margin on Sales",$p(r.margin),"min 15% -> "+(r.passMgn?"PASS":"FAIL")],
+      ["Levered IRR",r.levIRR!==null?$p(r.levIRR):"N/A","min 20% -> "+(r.passIRR?"PASS":"FAIL")],
+      ["Unlevered IRR",r.unlIRR!==null?$p(r.unlIRR):"N/A",""],
+      ["Equity Multiple",r.eqMult!==null?r.eqMult.toFixed(2)+"x":"N/A",""],
+      ["Peak Equity",$k(r.eqDrawn),""],
+      ["Peak Loan",$k(r.peakLoan),""],
+      ["","",""],
+      ["VERDICT",r.verdict,""],
     ];
     const ws=XLSX.utils.aoa_to_sheet(rows);
-    ws['!cols']=[{wch:40},{wch:16},{wch:38}];
-    XLSX.utils.book_append_sheet(WB,ws,'S'+(i+1)+' '+r.sc.name.substring(0,18));
+    ws["!cols"]=[{wch:40},{wch:16},{wch:38}];
+    XLSX.utils.book_append_sheet(WB,ws,"S"+(i+1)+" "+r.sc.name.substring(0,18));
   });
 
-  // ── Sheet: Comparison ──
-  const hdr=['Metric',...SCENS.map(s=>s.name)];
+  const hdr=["Metric",...SCENS.map(s=>s.name)];
   const cmp=[
     hdr,
-    ['Units',...RR.map(r=>r.units)],
-    ['SF per unit',...RR.map(r=>r.sfPU)],
-    ['Total SF',...RR.map(r=>r.totalSF)],
-    ['Hard cost / SF',...RR.map(r=>'$'+r.sc.hardSF)],
-    ['Sale price / unit',...RR.map(r=>$k(r.sc.sale))],
-    ['Land price',...RR.map(r=>$k(r.land))],
-    ['Acquisition',...RR.map(r=>$k(r.acqTot))],
-    ['Hard costs',...RR.map(r=>$k(r.hTot))],
-    ['Soft costs',...RR.map(r=>$k(r.sTot))],
-    ['Developer fee',...RR.map(r=>$k(r.devFeeAmt))],
-    ['Interest + points',...RR.map(r=>$k(r.totInt+r.ptsAmt))],
-    ['TOTAL DEV COST',...RR.map(r=>$k(r.totCost))],
-    ['Gross sales',...RR.map(r=>$k(r.grossSales))],
-    ['Net sales',...RR.map(r=>$k(r.netSales))],
-    ['NET PROFIT',...RR.map(r=>$k(r.profit))],
-    ['Profit on Cost',...RR.map(r=>$p(r.poc))],
-    ['Margin on Sales',...RR.map(r=>$p(r.margin))],
-    ['Levered IRR',...RR.map(r=>r.levIRR!==null?$p(r.levIRR):'N/A')],
-    ['Unlevered IRR',...RR.map(r=>r.unlIRR!==null?$p(r.unlIRR):'N/A')],
-    ['Equity Multiple',...RR.map(r=>r.eqMult!==null?r.eqMult.toFixed(2)+'x':'N/A')],
-    ['Peak Loan',...RR.map(r=>$k(r.peakLoan))],
-    ['Hold months',...RR.map(r=>r.holdMo)],
-    ['Total months',...RR.map(r=>r.totMo)],
-    ['POC Pass?',...RR.map(r=>r.passPOC?'PASS':'FAIL')],
-    ['Margin Pass?',...RR.map(r=>r.passMgn?'PASS':'FAIL')],
-    ['IRR Pass?',...RR.map(r=>r.passIRR?'PASS':'FAIL')],
-    ['VERDICT',...RR.map(r=>r.verdict)],
+    ["Units",...RR.map(r=>r.units)],
+    ["SF per unit",...RR.map(r=>r.sfPU)],
+    ["Total SF",...RR.map(r=>r.totalSF)],
+    ["Hard cost / SF",...RR.map(r=>"$"+r.sc.hardSF)],
+    ["Sale price / unit",...RR.map(r=>$k(r.sc.sale))],
+    ["Land price",...RR.map(r=>$k(r.land))],
+    ["Acquisition",...RR.map(r=>$k(r.acqTot))],
+    ["Hard costs",...RR.map(r=>$k(r.hTot))],
+    ["Soft costs",...RR.map(r=>$k(r.sTot))],
+    ["Developer fee",...RR.map(r=>$k(r.devFeeAmt))],
+    ["Interest + points",...RR.map(r=>$k(r.totInt+r.ptsAmt))],
+    ["TOTAL DEV COST",...RR.map(r=>$k(r.totCost))],
+    ["Gross sales",...RR.map(r=>$k(r.grossSales))],
+    ["Net sales",...RR.map(r=>$k(r.netSales))],
+    ["NET PROFIT",...RR.map(r=>$k(r.profit))],
+    ["Profit on Cost",...RR.map(r=>$p(r.poc))],
+    ["Margin on Sales",...RR.map(r=>$p(r.margin))],
+    ["Levered IRR",...RR.map(r=>r.levIRR!==null?$p(r.levIRR):"N/A")],
+    ["Unlevered IRR",...RR.map(r=>r.unlIRR!==null?$p(r.unlIRR):"N/A")],
+    ["Equity Multiple",...RR.map(r=>r.eqMult!==null?r.eqMult.toFixed(2)+"x":"N/A")],
+    ["Peak Loan",...RR.map(r=>$k(r.peakLoan))],
+    ["Hold months",...RR.map(r=>r.holdMo)],
+    ["Total months",...RR.map(r=>r.totMo)],
+    ["POC Pass?",...RR.map(r=>r.passPOC?"PASS":"FAIL")],
+    ["Margin Pass?",...RR.map(r=>r.passMgn?"PASS":"FAIL")],
+    ["IRR Pass?",...RR.map(r=>r.passIRR?"PASS":"FAIL")],
+    ["VERDICT",...RR.map(r=>r.verdict)],
   ];
   const wsCmp=XLSX.utils.aoa_to_sheet(cmp);
   const colW=[{wch:22},...SCENS.map(()=>({wch:24}))];
-  wsCmp['!cols']=colW;
-  XLSX.utils.book_append_sheet(WB,wsCmp,'Comparison');
+  wsCmp["!cols"]=colW;
+  XLSX.utils.book_append_sheet(WB,wsCmp,"Comparison");
 
-  // ── Download ──
-  const addr=(d.address||'property').replace(/[^a-zA-Z0-9]/g,'-').replace(/-+/g,'-').substring(0,30);
-  const fname=`FutureProof-${addr}-${new Date().toISOString().substring(0,10)}.xlsx`;
+  const addr=(d.address||"property").replace(/[^a-zA-Z0-9]/g,"-").replace(/-+/g,"-").substring(0,30);
+  const fname="FutureProof-"+addr+"-"+new Date().toISOString().substring(0,10)+".xlsx";
   XLSX.writeFile(WB,fname);
-  L.info(`Future Proof Calculator exported → ${fname} (${SCENS.length} scenarios)`);
+  L.info("Future Proof Calculator exported -> "+fname+" ("+SCENS.length+" scenarios)");
 }
 
 // ─── Feasibility PDF Report Generator ───
@@ -4922,7 +4913,6 @@ function generateFeasibilityPDF(){
   const gradeK=g=>({A:K.green,B:K.blue,C:K.amber,D:K.red}[g]||K.red);
   const f$=n=>n>=1000000?`$${(n/1000000).toFixed(2)}M`:n>=-1000000?`$${Math.round(n/1000)}K`:`-$${Math.round(-n/1000)}K`;
   const pct=n=>`${(n*100).toFixed(1)}%`;
-  // jsPDF Helvetica is Latin-1 only — strip/replace unsupported Unicode
   const safe=s=>String(s||'')
     .replace(/→/g,'->').replace(/←/g,'<-')
     .replace(/≥/g,'>=').replace(/≤/g,'<=')
@@ -4930,7 +4920,7 @@ function generateFeasibilityPDF(){
     .replace(/✓/g,'[OK]').replace(/✗/g,'[X]')
     .replace(/▲/g,'^').replace(/▼/g,'v')
     .replace(/—/g,'-').replace(/–/g,'-')
-    .replace(/’/g,"'").replace(/‘/g,"'")
+    .replace(/‘/g,"'").replace(/’/g,"'")
     .replace(/“/g,'"').replace(/”/g,'"')
     .replace(/×/g,'x').replace(/·/g,'.')
     .replace(/•/g,'*').replace(/±/g,'+/-')
