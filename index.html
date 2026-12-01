@@ -607,6 +607,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--ink);color:var
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <!-- ArchDraw Intel data registries (hand-curated) — populate window.COUNTY_REGISTRY etc. -->
 <script src="data/county-registry.js"></script>
 <script src="data/zoning-matrix.js"></script>
@@ -4535,8 +4536,9 @@ async function runPhase_feasibility(){
   const row=(lbl,val,note)=>`<div class="feas-row"><span class="feas-label">${adiEscapeHtml(lbl)}</span><span class="feas-val">${adiEscapeHtml(val)}${note?`<span class="feas-note-inline">${adiEscapeHtml(note)}</span>`:''}</span></div>`;
 
   const html=`<div style="font-family:var(--serif)">
-<div style="display:flex;justify-content:flex-end;margin-bottom:6px">
+<div style="display:flex;justify-content:flex-end;gap:6px;margin-bottom:6px">
 <button onclick="generateFeasibilityPDF()" style="font-size:7.5px;padding:3px 9px;border:1px solid var(--blue);border-radius:3px;background:none;color:var(--blue);cursor:pointer;font-family:var(--sans)">&#8595; Feasibility PDF</button>
+<button onclick="generateFutureProofXLSX()" style="font-size:7.5px;padding:3px 9px;border:1px solid var(--green);border-radius:3px;background:none;color:var(--green);cursor:pointer;font-family:var(--sans)">&#8595; Future Proof (.xlsx)</button>
 </div>
 <div class="feas-sec">Site Inputs</div>
 ${row('Lot area',`${lotSF.toLocaleString()} SF`,z._lotConfidence==='verified'?'verified polygon':'AI/OSM estimate')}
@@ -4613,6 +4615,289 @@ ${tiData&&tiData.hard_stops&&tiData.hard_stops.length?`<div class="feas-sec" sty
   phSet('feas','done',`${((Date.now()-t)/1000).toFixed(1)}s`);
   addFind('feas','📊 Feasibility Study',html);
   phaseRunners.feas=runPhase_feasibility;
+}
+
+// ─── Future Proof Infill Calculator — Excel Export ───
+function generateFutureProofXLSX(){
+  const d=S._feasData;
+  if(!d){alert('Run the analysis first — feasibility study must complete before exporting.');return;}
+  if(!window.XLSX){alert('SheetJS not loaded — check internet connection.');return;}
+
+  // ── Scenario engine ──
+  const LOT_SF=d.lotSF||13667;
+  const LOT_AC=LOT_SF/43560;
+  const F={closing:.01,dd:18000,ae4:95000,aeExtra:15000,permits:52000,tif:5438,
+    parkLg:6412,parkSm:4460,fire:1.34,school:5000,waterSewer:12000,
+    affordShare:.10,affordFee:272038,builtGreen:3000,bldRisk:.015,
+    legalBase:20000,legalPerUnit:2000,propTaxRate:.0105,utilitiesMo:300,
+    salesComm:.03,escrow:.006,localREET:.005,preBuildShare:.60};
+  const TH={pocMin:.18,marginMin:.15,irrMin:.20,stressPoc:.08};
+  const REET=[[525000,.011],[1525000,.0128],[3025000,.0275],[1/0,.030]];
+
+  function waReet(p){let t=0,pr=0;for(const[lim,r]of REET){const s=Math.min(p,lim)-pr;if(s<=0)break;t+=s*r;pr=lim;if(p<=lim)break;}return t;}
+  function irrCalc(cfs){if(!cfs.some(c=>c>0)||!cfs.some(c=>c<0))return null;let r=.08/12;for(let i=0;i<300;i++){let n=0,dn=0;cfs.forEach((cf,t)=>{const pv=Math.pow(1+r,-t);n+=cf*pv;dn-=t*cf*pv/(1+r);});if(Math.abs(dn)<1e-14)break;const dl=n/dn;r-=dl;if(r<-.5)r=.001;if(Math.abs(dl)<1e-10)break;}return Math.pow(1+r,12)-1;}
+
+  // Base scenario anchored to analyzed property
+  const baseHardRate=d.hardRate||255;
+  const baseSaleMkt=Math.round((d.finValPrimary||0)/Math.max(d.homes||6,1)/10000)*10000||870000;
+  const baseUnits=Math.max(d.homes||6,Math.ceil(LOT_AC*18));
+  const baseSFUnit=Math.round((d.totalSF||0)/Math.max(d.homes||6,1)/50)*50||1500;
+  const baseLand=950000;
+
+  const SCENS=[
+    {name:"S1 — Base (GC-Built)",units:baseUnits,sfPU:baseSFUnit,hardSF:baseHardRate,
+     demo:38000,site:225000,front:50000,hCont:.10,sale:baseSaleMkt,land:baseLand,
+     permitMo:10,buildMo:12,sellMo:4,ltc:.75,rate:.085,pts:.015,sCont:.05,dFee:.04},
+    {name:"S2 — Upsize (Compact)",units:Math.min(baseUnits+2,10),sfPU:Math.max(baseSFUnit-300,900),
+     hardSF:Math.round(baseHardRate*1.05),demo:38000,site:240000,front:50000,hCont:.10,
+     sale:Math.round(baseSaleMkt*.80),land:baseLand,
+     permitMo:11,buildMo:13,sellMo:5,ltc:.75,rate:.085,pts:.015,sCont:.05,dFee:.04},
+    {name:"S3 — Premium (Luxury)",units:baseUnits,sfPU:Math.round(baseSFUnit*1.25/50)*50,
+     hardSF:Math.round(baseHardRate*1.12),demo:38000,site:225000,front:60000,hCont:.10,
+     sale:Math.round(baseSaleMkt*1.265),land:baseLand,
+     permitMo:10,buildMo:14,sellMo:5,ltc:.75,rate:.085,pts:.015,sCont:.05,dFee:.04},
+    {name:"S4 — Owner-Builder (Self-GC)",units:baseUnits,sfPU:baseSFUnit,
+     hardSF:Math.round(baseHardRate*.845),demo:38000,site:225000,front:50000,hCont:.08,
+     sale:baseSaleMkt,land:baseLand,
+     permitMo:10,buildMo:12,sellMo:4,ltc:.70,rate:.085,pts:.015,sCont:.05,dFee:.03},
+    {name:"S5 — Stressed (-10% sale, +10% hard, +1.5% rate, +4mo permit)",
+     units:baseUnits,sfPU:baseSFUnit,hardSF:Math.round(baseHardRate*1.10),
+     demo:Math.round(38000*1.1),site:Math.round(225000*1.1),front:Math.round(50000*1.1),
+     hCont:.10,sale:Math.round(baseSaleMkt*.90),land:baseLand,
+     permitMo:14,buildMo:12,sellMo:4,ltc:.75,rate:.10,pts:.015,sCont:.05,dFee:.04},
+  ];
+
+  function computeSc(sc){
+    const{units,sfPU,hardSF,demo,site,front,hCont,sale,land,permitMo,buildMo,sellMo,ltc,rate,pts,sCont,dFee}=sc;
+    const totalSF=units*sfPU;
+    const holdMo=permitMo+buildMo;const totMo=holdMo+sellMo;const moR=rate/12;
+    const minUnits=Math.ceil(LOT_AC*18);
+    const affReq=units*F.affordShare;const affOS=Math.floor(affReq);const affFr=affReq-affOS;const mktU=units-affOS;
+    const landClose=land*F.closing;const acqTot=land+landClose+F.dd;
+    const vert=units*sfPU*hardSF;const hBase=demo+site+front+vert;const hCA=hBase*hCont;const hTot=hBase+hCA;
+    const ae=F.ae4+Math.max(0,units-4)*F.aeExtra;
+    const tif=units*F.tif;const pkFee=units*(sfPU>=1500?F.parkLg:F.parkSm);
+    const fireFee=totalSF*F.fire;const schFee=units*F.school;const wsFee=units*F.waterSewer;
+    const affFee=affFr*F.affordFee;const bgFee=units*F.builtGreen;
+    const bldRisk=hTot*F.bldRisk;const legal=F.legalBase+units*F.legalPerUnit;
+    const propTax=F.propTaxRate*land/12*holdMo;const utils=F.utilitiesMo*holdMo;
+    const permImpact=F.permits+tif+pkFee+fireFee+schFee+wsFee;
+    const othSoft=ae+affFee+bgFee+bldRisk+legal+propTax+utils;
+    const sBase=permImpact+othSoft;const sCA=sBase*sCont;const sTot=sBase+sCA;
+    const devFeeAmt=(hTot+sTot)*dFee;const costBF=acqTot+hTot+sTot+devFeeAmt;
+    const loanCom=costBF*ltc;const ptsAmt=loanCom*pts;const eqBF=costBF*(1-ltc);
+    const dispPU=p=>waReet(p)+p*F.localREET+p*F.salesComm+p*F.escrow;
+    const grossSales=mktU*sale+affOS*(sale*.44);const dispC=mktU*dispPU(sale)+affOS*dispPU(sale*.44);
+    const netSales=grossSales-dispC;
+    const permPhTot=(permImpact+affFee)+F.preBuildShare*(othSoft+sCA);
+    const permPMo=permPhTot/permitMo;
+    const bldPhTot=hTot+(1-F.preBuildShare)*(othSoft+sCA)+devFeeAmt;
+    const bldPMo=bldPhTot/buildMo;
+    const salePMo=netSales/sellMo;
+    let eqDrawn=0,lBal=0,totInt=0,peakLoan=0;
+    const levCF=new Array(totMo+1).fill(0);const unlCF=new Array(totMo+1).fill(0);
+    for(let m=0;m<=totMo;m++){
+      let cost=0;
+      if(m===0)cost=acqTot;
+      else if(m<=permitMo)cost=permPMo;
+      else if(m<=holdMo){cost=bldPMo;if(m===permitMo+1)cost+=ptsAmt;}
+      const int=lBal*moR;lBal+=int;totInt+=int;
+      if(cost>0){const eqR=Math.max(0,eqBF-eqDrawn);const eqP=Math.min(cost,eqR);const lP=cost-eqP;eqDrawn+=eqP;lBal+=lP;levCF[m]-=eqP;const uC=m===permitMo+1?cost-ptsAmt:cost;unlCF[m]-=uC;}
+      if(m>holdMo){const p=salePMo;const rep=Math.min(lBal,p);lBal-=rep;levCF[m]+=(p-rep);unlCF[m]+=p;}
+      peakLoan=Math.max(peakLoan,lBal);
+    }
+    if(lBal>1){levCF[totMo]-=lBal;}
+    const levIRR=irrCalc(levCF);const unlIRR=irrCalc(unlCF);
+    const totCost=costBF+totInt+ptsAmt;const profit=netSales-totCost;
+    const poc=profit/totCost;const margin=grossSales>0?profit/grossSales:0;
+    const eqMult=eqDrawn>0?(eqDrawn+profit)/eqDrawn:null;
+    const passPOC=poc>=TH.pocMin;const passMgn=margin>=TH.marginMin;const passIRR=levIRR!==null&&levIRR>=TH.irrMin;
+    const verdict=passPOC&&passMgn&&passIRR?"GO":poc>=TH.stressPoc&&profit>0?"MARGINAL":"NO-GO";
+    return{sc,units,sfPU,totalSF,minUnits,mktU,affOS,affFr,holdMo,totMo,
+      acqTot,land,landClose,hTot,hBase,hCA,demo,site,front,vert,
+      sTot,sBase,sCA,ae,tif:tif,pkFee,fireFee,schFee,wsFee,affFee,bgFee,bldRisk,legal,propTax,utils,
+      devFeeAmt,costBF,loanCom,ptsAmt,eqBF,eqDrawn,totInt,peakLoan,totCost,
+      grossSales,dispC,netSales,profit,poc,margin,levIRR,unlIRR,eqMult,
+      passPOC,passMgn,passIRR,verdict};
+  }
+
+  const RR=SCENS.map(computeSc);
+
+  // ── Build workbook ──
+  const WB=XLSX.utils.book_new();
+  const $k=v=>v===null||v===undefined||isNaN(v)?'N/A':'$'+Math.round(v).toLocaleString();
+  const $p=v=>v===null||v===undefined||isNaN(v)?'N/A':(v*100).toFixed(1)+'%';
+
+  // ── Sheet 1: Inputs ──
+  const inRows=[
+    ['FUTURE PROOF INFILL CALCULATOR — INPUTS','','',''],
+    ['Property',d.address||'—','',''],
+    ['Lot SF',LOT_SF,'',''],
+    ['Lot acres',LOT_AC.toFixed(4),'',''],
+    ['Zone',d.zone||'MUR-45','',''],
+    ['Min density (du/ac)',18,'',''],
+    ['Existing houses to demo',1,'',''],
+    ['','','',''],
+    ['FEES & RATES','Value','Unit','Source'],
+    ['Land closing',F.closing*100+'%','of land',''],
+    ['Due diligence',$k(F.dd),'',''],
+    ['A&E (first 4 units)',$k(F.ae4),'','SMC'],
+    ['A&E per unit over 4',$k(F.aeExtra),'','SMC'],
+    ['Permits, plan review',$k(F.permits),'','Shoreline'],
+    ['Transportation impact fee',$k(F.tif)+'/unit','','Shoreline TIF 2024'],
+    ['Park impact fee (>=1500 SF)',$k(F.parkLg)+'/unit','','Shoreline parks'],
+    ['Park impact fee (<1500 SF)',$k(F.parkSm)+'/unit','','Shoreline parks'],
+    ['Fire impact fee','$'+F.fire+'/SF','','Shoreline fire'],
+    ['School impact fee',$k(F.school)+'/unit','','Shoreline schools'],
+    ['Water/sewer connection',$k(F.waterSewer)+'/unit','','SPU estimate'],
+    ['Affordable housing share',F.affordShare*100+'%','of units','SMC §17C.110'],
+    ['Affordable fee in lieu (whole unit)',$k(F.affordFee)+'/unit','','SMC FEE.050 MUR-45'],
+    ['Built Green certification',$k(F.builtGreen)+'/unit','','Shoreline req'],
+    ['Builders risk + GL',F.bldRisk*100+'%','of hard',''],
+    ['Legal (base)',$k(F.legalBase),'',''],
+    ['Legal (per unit)',$k(F.legalPerUnit),'',''],
+    ['Property tax rate',F.propTaxRate*100+'%','annual of land',''],
+    ['Utilities holding',$k(F.utilitiesMo)+'/mo','',''],
+    ['Sales commission',F.salesComm*100+'%','of sale',''],
+    ['Seller escrow + title',F.escrow*100+'%','of sale',''],
+    ['Local REET',F.localREET*100+'%','of sale','Shoreline'],
+    ['WA REET tier 1 (<=$525K)','1.1%','','RCW 82.45'],
+    ['WA REET tier 2 (<=$1.525M)','1.28%','','RCW 82.45'],
+    ['WA REET tier 3 (<=$3.025M)','2.75%','','RCW 82.45'],
+    ['WA REET tier 4 (>$3.025M)','3.0%','','RCW 82.45'],
+    ['','','',''],
+    ['THRESHOLDS','Min','',''],
+    ['Base profit on cost',TH.pocMin*100+'%','',''],
+    ['Base margin on sales',TH.marginMin*100+'%','',''],
+    ['Levered IRR',TH.irrMin*100+'%','',''],
+    ['Stressed profit on cost min',TH.stressPoc*100+'%','',''],
+  ];
+  const wsIn=XLSX.utils.aoa_to_sheet(inRows);
+  wsIn['!cols']=[{wch:35},{wch:18},{wch:12},{wch:22}];
+  XLSX.utils.book_append_sheet(WB,wsIn,'Inputs');
+
+  // ── Scenario sheets ──
+  RR.forEach((r,i)=>{
+    const rows=[
+      [r.sc.name,'',''],
+      ['Property',d.address||'—',''],
+      ['Units',r.units,''],
+      ['SF per unit',r.sfPU,''],
+      ['Total finished SF',r.totalSF,''],
+      ['Hard cost / SF','$'+r.sc.hardSF,''],
+      ['Sale price / mkt unit',$k(r.sc.sale),''],
+      ['Land price',$k(r.land),''],
+      ['Hold period (mo)',r.holdMo,'permit+build'],
+      ['Total project (mo)',r.totMo,''],
+      ['Verdict',r.verdict,''],
+      ['','',''],
+      ['ACQUISITION','',''],
+      ['Land',$k(r.land),''],
+      ['Closing (1%)',$k(r.landClose),''],
+      ['Due diligence',$k(F.dd),''],
+      ['Acquisition Total',$k(r.acqTot),''],
+      ['','',''],
+      ['HARD COSTS','',''],
+      ['Demo (1 house)',$k(r.demo),''],
+      ['Site work',$k(r.site),''],
+      ['Frontage / ROW',$k(r.front),''],
+      ['Vertical ('+r.units+' units × '+r.sfPU+' SF × $'+r.sc.hardSF+'/SF)',$k(r.vert),''],
+      ['Hard contingency ('+Math.round(r.sc.hCont*100)+'%)',$k(r.hCA),''],
+      ['Hard Total',$k(r.hTot),''],
+      ['','',''],
+      ['SOFT COSTS','',''],
+      ['Architecture & Engineering',$k(r.ae),'first 4 units $95K + extras $15K each'],
+      ['Permits, plan review',$k(F.permits),''],
+      ['Transportation impact fee',$k(r.tif),'$5,438/unit'],
+      ['Park impact fee',$k(r.pkFee),r.sfPU>=1500?'$6,412/unit (>=1500 SF)':'$4,460/unit (<1500 SF)'],
+      ['Fire impact fee',$k(r.fireFee),'$1.34/SF'],
+      ['School impact fee',$k(r.schFee),'$5,000/unit'],
+      ['Water / sewer connections',$k(r.wsFee),'$12,000/unit'],
+      ['Affordable housing fee ('+r.affFr.toFixed(2)+' fractional units)',$k(r.affFee),'$272,038/whole unit'],
+      ['Built Green certification',$k(r.bgFee),'$3,000/unit'],
+      ['Builders risk + GL (1.5%)',$k(r.bldRisk),'of hard total'],
+      ['Legal',$k(r.legal),'$20K base + $2K/unit'],
+      ['Property tax during hold',$k(r.propTax),'1.05%/yr × land × '+r.holdMo+' mo'],
+      ['Holding utilities',$k(r.utils),'$300/mo × '+r.holdMo+' mo'],
+      ['Soft contingency ('+Math.round(r.sc.sCont*100)+'%)',$k(r.sCA),''],
+      ['Soft Total',$k(r.sTot),''],
+      ['','',''],
+      ['Developer Fee ('+Math.round(r.sc.dFee*100)+'% of hard+soft)',$k(r.devFeeAmt),''],
+      ['Cost Before Financing',$k(r.costBF),''],
+      ['','',''],
+      ['FINANCING','',''],
+      ['Loan commitment ('+Math.round(r.sc.ltc*100)+'% LTC)',$k(r.loanCom),''],
+      ['Loan points (1.5%)',$k(r.ptsAmt),''],
+      ['Interest ('+r.sc.rate*100+'% / '+r.holdMo+' mo hold)',$k(r.totInt),'monthly simulation'],
+      ['Peak loan balance',$k(r.peakLoan),''],
+      ['Equity before loan',$k(r.eqBF),''],
+      ['Equity drawn',$k(r.eqDrawn),''],
+      ['TOTAL DEVELOPMENT COST',$k(r.totCost),''],
+      ['','',''],
+      ['REVENUE','',''],
+      ['Market units × '+$k(r.sc.sale),$k(r.grossSales),''],
+      ['Disposition costs (REET + comm + escrow)','('+$k(r.dispC)+')',''],
+      ['Net Sales Proceeds',$k(r.netSales),''],
+      ['','',''],
+      ['RETURNS','',''],
+      ['Net Profit',$k(r.profit),''],
+      ['Profit on Cost',$p(r.poc),'min 18% → '+(r.passPOC?'PASS':'FAIL')],
+      ['Margin on Sales',$p(r.margin),'min 15% → '+(r.passMgn?'PASS':'FAIL')],
+      ['Levered IRR',r.levIRR!==null?$p(r.levIRR):'N/A','min 20% → '+(r.passIRR?'PASS':'FAIL')],
+      ['Unlevered IRR',r.unlIRR!==null?$p(r.unlIRR):'N/A',''],
+      ['Equity Multiple',r.eqMult!==null?r.eqMult.toFixed(2)+'x':'N/A',''],
+      ['Peak Equity',$k(r.eqDrawn),''],
+      ['Peak Loan',$k(r.peakLoan),''],
+      ['','',''],
+      ['VERDICT',r.verdict,''],
+    ];
+    const ws=XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols']=[{wch:40},{wch:16},{wch:38}];
+    XLSX.utils.book_append_sheet(WB,ws,'S'+(i+1)+' '+r.sc.name.substring(0,18));
+  });
+
+  // ── Sheet: Comparison ──
+  const hdr=['Metric',...SCENS.map(s=>s.name)];
+  const cmp=[
+    hdr,
+    ['Units',...RR.map(r=>r.units)],
+    ['SF per unit',...RR.map(r=>r.sfPU)],
+    ['Total SF',...RR.map(r=>r.totalSF)],
+    ['Hard cost / SF',...RR.map(r=>'$'+r.sc.hardSF)],
+    ['Sale price / unit',...RR.map(r=>$k(r.sc.sale))],
+    ['Land price',...RR.map(r=>$k(r.land))],
+    ['Acquisition',...RR.map(r=>$k(r.acqTot))],
+    ['Hard costs',...RR.map(r=>$k(r.hTot))],
+    ['Soft costs',...RR.map(r=>$k(r.sTot))],
+    ['Developer fee',...RR.map(r=>$k(r.devFeeAmt))],
+    ['Interest + points',...RR.map(r=>$k(r.totInt+r.ptsAmt))],
+    ['TOTAL DEV COST',...RR.map(r=>$k(r.totCost))],
+    ['Gross sales',...RR.map(r=>$k(r.grossSales))],
+    ['Net sales',...RR.map(r=>$k(r.netSales))],
+    ['NET PROFIT',...RR.map(r=>$k(r.profit))],
+    ['Profit on Cost',...RR.map(r=>$p(r.poc))],
+    ['Margin on Sales',...RR.map(r=>$p(r.margin))],
+    ['Levered IRR',...RR.map(r=>r.levIRR!==null?$p(r.levIRR):'N/A')],
+    ['Unlevered IRR',...RR.map(r=>r.unlIRR!==null?$p(r.unlIRR):'N/A')],
+    ['Equity Multiple',...RR.map(r=>r.eqMult!==null?r.eqMult.toFixed(2)+'x':'N/A')],
+    ['Peak Loan',...RR.map(r=>$k(r.peakLoan))],
+    ['Hold months',...RR.map(r=>r.holdMo)],
+    ['Total months',...RR.map(r=>r.totMo)],
+    ['POC Pass?',...RR.map(r=>r.passPOC?'PASS':'FAIL')],
+    ['Margin Pass?',...RR.map(r=>r.passMgn?'PASS':'FAIL')],
+    ['IRR Pass?',...RR.map(r=>r.passIRR?'PASS':'FAIL')],
+    ['VERDICT',...RR.map(r=>r.verdict)],
+  ];
+  const wsCmp=XLSX.utils.aoa_to_sheet(cmp);
+  const colW=[{wch:22},...SCENS.map(()=>({wch:24}))];
+  wsCmp['!cols']=colW;
+  XLSX.utils.book_append_sheet(WB,wsCmp,'Comparison');
+
+  // ── Download ──
+  const addr=(d.address||'property').replace(/[^a-zA-Z0-9]/g,'-').replace(/-+/g,'-').substring(0,30);
+  const fname=`FutureProof-${addr}-${new Date().toISOString().substring(0,10)}.xlsx`;
+  XLSX.writeFile(WB,fname);
+  L.info(`Future Proof Calculator exported → ${fname} (${SCENS.length} scenarios)`);
 }
 
 // ─── Feasibility PDF Report Generator ───
