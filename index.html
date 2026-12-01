@@ -409,6 +409,233 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--ink);color:var
 #auth-modal .auth-divider{text-align:center;font-size:9px;letter-spacing:1px;color:rgba(20,33,61,.45);margin:10px 0;text-transform:uppercase;font-family:var(--mono,monospace)}
 #auth-modal .auth-disclosure{margin-top:14px;padding-top:12px;border-top:1px solid rgba(20,33,61,.12);font-size:9px;line-height:1.45;color:rgba(20,33,61,.6)}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style id="adi-modern">
+/* ArchDraw — modern UI layer (readability + layout).
+   Loaded after the app's own <style>, so it overrides without touching app logic.
+   Direction: drafting-room graphite, IBM Plex Sans for reading, Plex Mono only for
+   sheet numbers / APNs / codes, survey-blue for actions, sage/amber/redline for status. */
+
+:root{
+  /* surfaces */
+  --ink:#14171c; --ink1:#1a1e25; --ink2:#21262e; --ink3:#2a3039;
+  --line:#353c47; --line2:#4a5361;
+  --brd:rgba(160,175,195,.16); --brd2:rgba(160,175,195,.28);
+  /* text — all ≥4.5:1 on --ink1 */
+  --txt:#eceef1; --txt2:#c0c7d1; --txt3:#949eab;
+  /* accents */
+  --blue:#7fb0ff; --blue-d:#3d74d6; --act:#3567c4; --act-h:#2d5aae;
+  --green:#6fcf9b; --amber:#efbd5c; --coral:#f2806b; --purple:#b6a2fb;
+  /* type */
+  --ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'IBM Plex Mono','JetBrains Mono',ui-monospace,Consolas,monospace;
+  --serif:var(--ui);
+  --r-sm:6px; --r-md:10px; --r-lg:14px;
+  --focus:0 0 0 3px rgba(127,176,255,.45);
+}
+
+html,body{background:var(--ink)!important;color:var(--txt);font-family:var(--ui)!important;
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body *{font-family:inherit}
+code,kbd,pre,.mono,#log-panel,.kv-v,.stab,#pt-site,.ph-t{font-family:var(--mono)!important}
+::selection{background:rgba(127,176,255,.35)}
+:focus-visible{outline:none!important;box-shadow:var(--focus)!important;border-radius:var(--r-sm)}
+*{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* ---------- labels: sentence case, no tracking ---------- */
+.clbl,.cshd,.fblbl,.ptlbl,.oml,.ph-st,.cls,.opt-type{text-transform:none!important;letter-spacing:0!important}
+.kl{letter-spacing:.02em!important;color:var(--txt3)!important;font-family:var(--ui)!important}
+
+/* ================= LANDING ================= */
+#landing,#landing.vault{min-height:100vh!important;height:auto!important;justify-content:flex-start!important;
+  padding:clamp(24px,6vh,72px) 20px 48px!important;gap:20px!important;
+  background:radial-gradient(1200px 600px at 50% -10%,rgba(61,116,214,.16),transparent 70%),var(--ink)!important}
+#landing .vault-flash,#landing.vault .scroll-paper::before,#landing.vault .scroll-paper::after{display:none!important}
+.brand{width:100%;max-width:760px;display:flex!important;flex-direction:row!important;align-items:center!important;gap:14px!important;text-align:left!important}
+.brand-icon{width:44px!important;height:44px!important;border-radius:12px!important;font-size:15px!important;
+  background:var(--act)!important;color:#fff!important;box-shadow:none!important;border:0!important;display:grid;place-items:center;flex:none}
+.brand-title{font-family:var(--ui)!important;font-size:26px!important;font-weight:600!important;letter-spacing:-.01em;color:var(--txt)!important;line-height:1.15}
+.brand-title em{font-style:normal!important;color:inherit!important}
+.brand-sub{font-family:var(--ui)!important;font-style:normal!important;font-size:14px!important;color:var(--txt3)!important;margin-top:2px}
+.brand>div:not(.brand-icon){display:flex;flex-direction:column}
+
+.scroll-paper,#landing.vault .scroll-paper{width:100%!important;max-width:760px!important;background:var(--ink1)!important;
+  border:1px solid var(--line)!important;border-radius:var(--r-lg)!important;box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 20px 50px -20px rgba(0,0,0,.6)!important;
+  padding:28px!important;color:var(--txt)!important;transform:none!important;background-image:none!important}
+.scroll-paper *{color:inherit}
+.acard,#api-card{background:transparent!important;border:0!important;padding:0!important;max-width:none!important;box-shadow:none!important}
+#api-card{margin-bottom:22px}
+#conn-banner{font-size:14px!important;border-radius:var(--r-md)!important;padding:12px 14px!important;background:var(--ink2)!important;border:1px solid var(--line)!important;color:var(--txt2)!important;display:flex;gap:10px;align-items:flex-start}
+#conn-banner.ok,#conn-banner.cb-ok{border-color:rgba(111,207,155,.35)!important}
+#conn-msg strong{font-size:15px!important;color:var(--txt)!important;font-weight:600}
+.cbdot{margin-top:6px}
+
+.clbl{font-size:14px!important;font-weight:600!important;color:var(--txt)!important;margin-bottom:8px!important}
+.irow{gap:10px!important}
+.ainp,#addr-inp{font-family:var(--ui)!important;font-size:17px!important;padding:14px 16px!important;min-height:52px;
+  background:var(--ink)!important;border:1px solid var(--line2)!important;border-radius:var(--r-md)!important;color:var(--txt)!important}
+.ainp::placeholder{color:var(--txt3)!important}
+.ainp:focus{border-color:var(--blue)!important;box-shadow:var(--focus)!important}
+.rbtn,#run-btn{font-family:var(--ui)!important;font-size:15px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;
+  background:var(--act)!important;color:#fff!important;border:0!important;border-radius:var(--r-md)!important;padding:0 22px!important;min-height:52px;box-shadow:none!important;cursor:pointer}
+.rbtn:hover{background:var(--act-h)!important}
+.rbtn:disabled{opacity:.7;cursor:progress}
+.upzone{font-size:14px!important;color:var(--txt2)!important;border:1px dashed var(--line2)!important;border-radius:var(--r-md)!important;background:transparent!important;padding:12px 14px!important;margin-top:10px}
+.upzone:hover{border-color:var(--blue)!important;color:var(--txt)!important}
+#img-tag{font-size:12px!important}
+
+/* site conditions + capability grids */
+.ov-grid{gap:8px!important}
+.ov-grid>*{background:var(--ink2)!important;border:1px solid var(--line)!important;border-radius:var(--r-md)!important;padding:12px 14px!important;color:var(--txt)!important;cursor:pointer;transition:border-color .15s,background .15s}
+.ov-grid>*:hover{border-color:var(--line2)!important}
+.ov-lbl{font-size:15px!important;font-weight:500!important;color:var(--txt)!important}
+.ov-desc{font-size:13px!important;color:var(--txt3)!important;line-height:1.4!important;margin-top:2px}
+#fema-status{font-size:13px!important;color:var(--txt2)!important}
+.fgrid{gap:8px!important;margin-top:22px!important;opacity:1}
+.fc{background:transparent!important;border:1px solid var(--line)!important;border-radius:var(--r-md)!important;padding:12px 14px!important}
+.fc-t{font-size:14px!important;font-weight:600!important;color:var(--txt)!important}
+.fc-d{font-size:13px!important;color:var(--txt3)!important;line-height:1.4!important;margin-top:2px}
+.key-inp{font-size:14px!important}.key-btn{font-size:13px!important}.key-note{font-size:13px!important;color:var(--txt3)!important}#key-st{font-size:13px!important}
+
+/* ================= WORKSPACE ================= */
+#rp{width:360px!important;min-width:300px;background:var(--ink1)!important;border-right:1px solid var(--line)!important}
+#clp{width:340px!important;min-width:280px;background:var(--ink1)!important;border-left:1px solid var(--line)!important}
+@media (max-width:1400px){#rp{width:320px!important}#clp{width:300px!important}}
+@media (max-width:1180px){#rp{width:290px!important}#clp{width:270px!important}}
+
+#rp-hdr{padding:14px 16px!important;gap:10px!important;border-bottom:1px solid var(--line)!important;align-items:center!important}
+.rlogo{font-size:12px!important;width:30px!important;height:30px!important;border-radius:8px!important;background:var(--act)!important;color:#fff!important;display:grid;place-items:center;flex:none}
+#rp-addr{font-size:15px!important;font-weight:600!important;color:var(--txt)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bbtn{font-size:13px!important;color:var(--txt2)!important;background:transparent!important;border:1px solid var(--line)!important;border-radius:var(--r-sm)!important;padding:6px 10px!important;cursor:pointer;white-space:nowrap}
+.bbtn:hover{color:var(--txt)!important;border-color:var(--line2)!important}
+
+/* phase list */
+#phases{padding:8px!important;border-bottom:1px solid var(--line)!important}
+.ph{padding:9px 10px!important;border-radius:var(--r-md)!important;gap:10px!important;align-items:center!important;min-height:auto!important}
+.ph:hover{background:var(--ink2)!important}
+.ph.active{background:rgba(127,176,255,.10)!important;box-shadow:inset 3px 0 0 var(--blue)}
+.pdot{width:22px!important;height:22px!important;font-size:12px!important;flex:none}
+.ph-name{font-size:14px!important;font-weight:500!important;color:var(--txt)!important;line-height:1.3}
+.ph-st{font-size:12.5px!important;color:var(--txt3)!important}
+.ph.done .ph-st{color:var(--green)!important}
+.ph.error .ph-st,.ph.err .ph-st{color:var(--coral)!important}
+.ph-t{font-size:12px!important;color:var(--txt3)!important}
+.ph-retry{font-size:13px!important;width:26px;height:26px;border-radius:var(--r-sm)!important;color:var(--txt3)!important}
+.ph-retry:hover{background:var(--ink3)!important;color:var(--txt)!important}
+
+/* findings (AI reports) */
+#findings{padding:6px 0 40px!important}
+.fb{padding:18px 20px!important;border-bottom:1px solid var(--line)!important;background:transparent!important;border-left:0!important}
+.fblbl{font-size:13px!important;font-weight:600!important;color:var(--blue)!important;margin-bottom:10px!important}
+.fbbody{font-family:var(--ui)!important;font-size:15px!important;line-height:1.62!important;color:var(--txt2)!important;max-width:68ch}
+.fbbody strong,.fbbody b{color:var(--txt)!important;font-weight:600}
+.fbbody a{color:var(--blue)!important;text-decoration:underline;text-underline-offset:2px}
+.fbbody .md-h{font-family:var(--ui)!important;color:var(--txt)!important;font-weight:600;line-height:1.3;margin:1.2em 0 .45em}
+.fbbody .md-h1{font-size:19px}.fbbody .md-h2{font-size:17px}.fbbody .md-h3,.fbbody .md-h4{font-size:15.5px}
+.fbbody .md-h:first-child{margin-top:0}
+.fbbody .md-hr{border:0;border-top:1px solid var(--line);margin:1.1em 0}
+.fbbody ul.md-ul,.fbbody ol.md-ol{margin:.4em 0 .8em;padding-left:1.3em}
+.fbbody li{margin:.22em 0}
+.fbbody p.md-p{margin:0 0 .75em}
+.fbbody code{font-size:.9em;background:var(--ink3);padding:1px 5px;border-radius:4px;color:var(--txt)}
+.fbbody .md-tw{overflow-x:auto;margin:.6em 0 1em;border:1px solid var(--line);border-radius:var(--r-sm)}
+.fbbody table.md-t{border-collapse:collapse;width:100%;font-size:14px;line-height:1.4}
+.fbbody .md-t th,.fbbody .md-t td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.fbbody .md-t th{color:var(--txt);font-weight:600;background:var(--ink2)}
+.fbbody .md-t tr:last-child td{border-bottom:0}
+.kvg{gap:8px!important}
+.kv{background:var(--ink2)!important;border:1px solid var(--line)!important;border-radius:var(--r-sm)!important;padding:8px 10px!important}
+.kl{font-size:12px!important}
+.kv-v{font-size:15px!important;font-weight:600}
+.ebox{font-size:14px!important;line-height:1.5;border-radius:var(--r-sm)!important}
+
+/* center toolbar */
+#ptb{min-height:52px;padding:8px 14px!important;gap:8px!important;background:var(--ink1)!important;border-bottom:1px solid var(--line)!important;flex-wrap:wrap}
+.ptlbl{font-size:12.5px!important;color:var(--txt3)!important}
+.psep{background:var(--line)!important}
+.vpill{background:var(--ink2)!important;border:1px solid var(--line)!important;border-radius:var(--r-md)!important;padding:3px!important;gap:2px!important}
+.vpill button{font-size:13px!important;padding:6px 12px!important;border-radius:7px!important;color:var(--txt2)!important;font-weight:500}
+.vpill button.on,.vpill button.active,.vpill button[aria-pressed="true"]{background:var(--act)!important;color:#fff!important}
+.stab{font-size:12.5px!important;padding:6px 10px!important;border-radius:var(--r-sm)!important;color:var(--txt2)!important}
+.stab.on,.stab.active{background:var(--ink3)!important;color:var(--txt)!important}
+.ptbtn{font-family:var(--ui)!important;font-size:13px!important;font-weight:500;padding:7px 12px!important;border-radius:var(--r-sm)!important;border:1px solid var(--line)!important;background:transparent!important;color:var(--txt2)!important}
+.ptbtn:hover{color:var(--txt)!important;border-color:var(--line2)!important}
+.ptbtn.r{background:var(--act)!important;border-color:var(--act)!important;color:#fff!important}
+.ptbtn.b{color:var(--blue)!important}
+#adv-banner{font-size:14px!important}
+#map-info{font-size:13px!important;line-height:1.45!important;background:rgba(20,23,28,.88)!important;backdrop-filter:blur(6px);border:1px solid var(--line)!important;border-radius:var(--r-md)!important;padding:10px 12px!important;color:var(--txt2)!important}
+#legend,.map-legend{font-size:13px!important;background:rgba(20,23,28,.88)!important;border:1px solid var(--line)!important;border-radius:var(--r-md)!important;padding:8px 10px!important}
+.leg-item{font-size:12.5px!important;color:var(--txt2)!important}
+#zoom-hint{font-size:12.5px!important}
+.otxt{font-size:13px!important}.ophs{font-size:15px!important}
+
+/* checklist */
+#clp-hdr{padding:14px 16px!important;border-bottom:1px solid var(--line)!important}
+.clt{font-size:15px!important;font-weight:600!important;color:var(--txt)!important;letter-spacing:0!important}
+.cls{font-size:13px!important;color:var(--txt3)!important}
+.csec{padding:4px 0!important}
+.cshd{font-size:13px!important;font-weight:600!important;color:var(--txt)!important;padding:12px 16px 6px!important;background:transparent!important}
+.ccnt{font-size:12px!important;color:var(--txt3)!important}
+.ctx{font-size:14px!important;line-height:1.35!important;color:var(--txt)!important}
+.cnote{font-size:12.5px!important;line-height:1.4!important;color:var(--txt3)!important}
+.creq{font-size:11.5px!important;font-weight:600;border-radius:4px!important;padding:1px 6px!important}
+.cchev{font-size:12px!important}
+.cdetail{font-size:13px!important;line-height:1.5!important;color:var(--txt2)!important;border-radius:var(--r-sm)!important}
+.cdetail .cd-src,.cdetail .cd-link{font-size:12.5px!important}
+.prow{font-size:13px!important}
+.ext{font-size:14px!important}.exs{font-size:12px!important}
+/* checked items: readable, not struck through */
+#cl-scroll [class*="done"] .ctx,#cl-scroll .ctx[style*="line-through"],#cl-scroll .done .ctx,#cl-scroll .checked .ctx{text-decoration:none!important;color:var(--txt2)!important}
+#cl-scroll *{text-decoration-line:none}
+#cl-scroll a{text-decoration-line:underline}
+#cl-scroll input[type="checkbox"]{width:16px;height:16px;accent-color:var(--green)}
+
+/* options overlay */
+.opts-title{font-family:var(--ui)!important;font-size:24px!important;font-weight:600!important}
+.opts-sub{font-size:14px!important;color:var(--txt2)!important}
+.opt-badge,.gtag{font-size:12px!important}
+.opt-name{font-size:16px!important;font-weight:600!important}
+.opt-type{font-size:13px!important;color:var(--txt3)!important}
+.oml{font-size:12px!important;color:var(--txt3)!important}
+.omv{font-size:15px!important}
+.opt-cert,.opt-rec-star{font-size:12.5px!important}
+.opt-select-btn{font-family:var(--ui)!important;font-size:14px!important;font-weight:600!important;border-radius:var(--r-sm)!important;padding:10px 14px!important}
+.opt-ai-note{font-size:13.5px!important;line-height:1.5}
+
+#log-panel{font-size:13px!important;line-height:1.5!important}
+
+/* auth modal */
+#auth-modal label{font-size:13px!important}
+#auth-modal .auth-divider,#auth-modal .auth-disclosure{font-size:12.5px!important}
+
+/* ---------- inline styles from generated HTML (AI findings, cards) ---------- */
+[style*="font-size:6px"],[style*="font-size:6.5px"],[style*="font-size:7px"],[style*="font-size:7.5px"],
+[style*="font-size: 6.5px"],[style*="font-size: 7px"],[style*="font-size: 7.5px"]{font-size:12px!important}
+[style*="font-size:8px"],[style*="font-size:8.5px"],[style*="font-size: 8px"],[style*="font-size: 8.5px"]{font-size:12.5px!important}
+[style*="font-size:9px"],[style*="font-size:9.5px"],[style*="font-size: 9px"],[style*="font-size: 9.5px"]{font-size:13.5px!important;line-height:1.45}
+[style*="font-size:10px"],[style*="font-size:10.5px"],[style*="font-size: 10px"],[style*="font-size: 10.5px"]{font-size:14px!important}
+[style*="font-size:11px"],[style*="font-size:11.5px"],[style*="font-size: 11px"],[style*="font-size: 11.5px"]{font-size:14.5px!important}
+[style*="color:var(--txt3)"],[style*="color: var(--txt3)"]{color:var(--txt3)!important}
+
+/* fixes found in live review */
+#conn-body{color:var(--txt2)!important;display:block;font-size:14px!important;margin-top:2px}
+[style*="text-transform:uppercase"]{text-transform:none!important;letter-spacing:0!important}
+.acard [style*="letter-spacing:1.2px"]{font-size:14px!important;font-weight:600!important;color:var(--txt)!important}
+#fema-btn{font-size:13px!important;padding:6px 10px!important;border-radius:var(--r-sm)!important}
+#landing .brand .brand-title em{color:var(--txt)!important;-webkit-text-fill-color:currentColor!important;background:none!important}
+.brand{display:grid!important;grid-template-columns:44px 1fr;column-gap:14px;row-gap:0}
+.brand-icon{grid-row:span 2}
+.brand-title{white-space:nowrap}
+.adi-pending{display:flex;align-items:center;gap:10px;color:var(--txt3);font-size:14px;margin-bottom:12px}
+.adi-pending::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--blue);animation:adi-spin .8s linear infinite;flex:none}
+@keyframes adi-spin{to{transform:rotate(360deg)}}
+@media (max-width:760px){.irow{flex-direction:column}.rbtn,#run-btn{width:100%}.ov-grid,.fgrid{grid-template-columns:1fr!important}.scroll-paper{padding:20px!important}}
+
+/* Leaflet attribution */
+.leaflet-control-attribution{font-size:11px!important}
+
+</style>
 </head>
 <body>
 
@@ -842,7 +1069,7 @@ async function callJSON(msgs,sys,maxTok=2200,timeoutMs=90000){
   m=raw.match(/```\s*(\{[\s\S]*?\})\s*```/);if(m){const r=tryP(m[1].trim());if(r){L.info('Parsed: bare fence');return r}}
   const si=raw.indexOf('{'),ei=raw.lastIndexOf('}');
   if(si!==-1&&ei>si){const r=tryP(raw.slice(si,ei+1));if(r){L.info('Parsed: brace search');return r}}
-  throw new Error('JSON parse failed. Preview: '+raw.substring(0,200));
+  if(!callJSON._retrying){L.warn('JSON parse failed \u2014 retrying once');callJSON._retrying=true;try{return await callJSON(msgs,sys,maxTok,timeoutMs)}finally{callJSON._retrying=false}}throw new Error('JSON parse failed. Preview: '+raw.substring(0,200));
 }
 
 async function callAILocal(msgs,sys,maxTok=2200,timeoutMs=90000){
@@ -876,6 +1103,18 @@ async function callAIWithImg(prompt,b64,mime,sys,maxTok=1000){
 }
 
 // ═══ CONNECTION ═══
+function adiFetchAny(urls,ms){ms=ms||10000;const acs=urls.map(()=>new AbortController());let settled=false,started=0,failed=0,h;
+  // Hedged request: try server 1; if it fails or hasn't answered in 2.5s, also try server 2. First good answer wins.
+  return new Promise(res=>{
+    const finish=r=>{if(settled)return;settled=true;clearTimeout(t);clearTimeout(h);res(r)};
+    const giveUp=()=>{acs.forEach(a=>{try{a.abort()}catch(_){}});finish(new Response('{"elements":[]}',{status:599,headers:{'Content-Type':'application/json'}}))};
+    const start=i=>{if(settled||i!==started||i>=urls.length)return;started++;
+      fetch(urls[i],{signal:acs[i].signal}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);if(settled)return;acs.forEach((a,k)=>{if(k!==i)try{a.abort()}catch(_){}});finish(r)})
+      .catch(()=>{failed++;if(settled)return;if(started<urls.length)start(started);else if(failed>=urls.length)giveUp()})};
+    const t=setTimeout(giveUp,ms);h=setTimeout(()=>start(started),2500);start(0)})}
+function adiRefreshLotNote(){try{const n=document.getElementById('adiLotSrcNote');const z=S&&S._z;if(!n||!z||z._lotConfidence!=='verified')return;
+  n.innerHTML=`📎 Lot dims source: <strong>${adiEscapeHtml(z._lotSource||'')}</strong> · confidence: <em>verified</em>${z.lotArea?` · area: ${Number(z.lotArea).toLocaleString()} SF`:''}`}catch(_){}}
+function adiFetchT(u,ms){const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms||15000);return fetch(u,{signal:ac.signal}).catch(e=>new Response(JSON.stringify({error:String(e&&e.message||e)}),{status:599})).finally(()=>clearTimeout(t))}
 function adiLotSF(z){return Number(z&&z.lotArea)||((Number(z&&z.lotWidth)||0)*(Number(z&&z.lotDepth)||0))}
 function adiEscapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])}
 function setBanner(state,title,body,retry=false){
@@ -993,8 +1232,45 @@ function scrollToFinding(id){
   setTimeout(()=>{el.style.boxShadow=''},700);
 }
 function phSet(id,state,time=''){const el=document.getElementById(`ph-${id}`);const dot=document.getElementById(`pd-${id}`);const st=document.getElementById(`ps-${id}`);const tm=document.getElementById(`pt-${id}`);if(!el)return;el.className=`ph ${state}`;dot.textContent=state==='done'?'✓':state==='error'?'✗':PHASES.findIndex(p=>p.id===id)+1;st.className=`ph-st ${state==='active'?'run':state}`;if(state==='active')st.innerHTML='Running<span class="df"></span>';else if(state==='done')st.textContent='Done';else if(state==='error')st.textContent='Error — ↺ retry';if(time)tm.textContent=time}
-function addFind(id,lbl,html){const ex=document.getElementById(`f-${id}`);if(ex)ex.remove();const el=document.createElement('div');el.className='fb';el.id=`f-${id}`;el.innerHTML=`<div class="fblbl">${lbl}</div><div class="fbbody">${html}</div>`;document.getElementById('findings').appendChild(el);el.scrollIntoView({behavior:'smooth',block:'start'})}
-function fmt(t){return t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>')}
+function addFind(id,lbl,html){const ex=document.getElementById(`f-${id}`);if(ex)ex.remove();const el=document.createElement('div');el.className='fb';el.id=`f-${id}`;el.innerHTML=`<div class="fblbl">${lbl}</div><div class="fbbody">${html}</div>`;const _fd=document.getElementById('findings');const _near=_fd.scrollHeight-_fd.scrollTop-_fd.clientHeight<260;_fd.appendChild(el);if(_near)el.scrollIntoView({behavior:'smooth',block:'start'})}
+function fmt(t){
+  // Lightweight Markdown → HTML for AI findings. HTML already in the text (from app code) is kept as-is.
+  t=String(t==null?'':t).replace(/\r\n?/g,'\n');
+  const inl=s=>s
+    .replace(/`([^`\n]+)`/g,'<code>$1</code>')
+    .replace(/\*\*([^*\n][\s\S]*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/(^|[\s(])\*([^*\s][^*\n]*?)\*(?=[\s).,;:!?]|$)/g,'$1<em>$2</em>')
+    .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  // ALL-CAPS headings → sentence case, keeping acronyms and code-like tokens
+  const ACR=/^(ADUS?|DADUS?|SFR|FAR|SEPA|FEMA|NFHL|HB|SB|IBC|IRC|IECC|WSEC|SMC|KCC|RCW|WAC|SDCI|MHA|LR\d?|NR\d?|RSL|MR|HR|NC\d?|US|WA|OSM|GIS|APN|PIN|ROW|HVAC|MEP|PE|PLS|AIA|FAIA|LEED|EV|ECA|SFHA|HOA|II|III|IV)$/;
+  const sentence=h=>{const letters=h.replace(/[^A-Za-z]/g,'');if(letters.length<4||letters!==letters.toUpperCase())return h;
+    let first=true;return h.replace(/[A-Za-z][A-Za-z'’]*/g,w=>{const keep=w.length===1||ACR.test(w.replace(/['’].*$/,''))||/\d/.test(w);
+      const r=keep?w:(first?w[0]+w.slice(1).toLowerCase():w.toLowerCase());first=false;return r})};
+  const lines=t.split('\n');const out=[];let para=[];let list=null;
+  const flushP=()=>{if(para.length){out.push('<p class="md-p">'+para.map(inl).join('<br>')+'</p>');para=[]}};
+  const flushL=()=>{if(list){out.push(`<${list.tag} class="md-${list.tag}">`+list.items.map(i=>'<li>'+inl(i)+'</li>').join('')+`</${list.tag}>`);list=null}};
+  const flush=()=>{flushP();flushL()};
+  const isRow=l=>/^\s*\|.*\|\s*$/.test(l);
+  const cells=l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+  for(let i=0;i<lines.length;i++){
+    const raw=lines[i],l=raw.trim();
+    if(!l){flush();continue}
+    let m;
+    if(/^```/.test(l)){flush();const buf=[];i++;while(i<lines.length&&!/^\s*```/.test(lines[i])){buf.push(lines[i]);i++}
+      out.push('<pre class="md-pre"><code>'+buf.join('\n').replace(/</g,'&lt;')+'</code></pre>');continue}
+    if((m=l.match(/^(#{1,6})\s+(.+?)\s*#*$/))){flush();const n=Math.min(m[1].length,4);out.push(`<div class="md-h md-h${n}" role="heading" aria-level="${n+2}">${inl(sentence(m[2]))}</div>`);continue}
+    if(/^([-*_])(\s*\1){2,}$/.test(l)){flush();out.push('<hr class="md-hr">');continue}
+    if(isRow(l)&&i+1<lines.length&&/^\s*\|?\s*:?-{2,}/.test(lines[i+1])){flush();
+      const head=cells(l);i++;const rows=[];while(i+1<lines.length&&isRow(lines[i+1])){i++;rows.push(cells(lines[i]))}
+      out.push('<div class="md-tw"><table class="md-t"><thead><tr>'+head.map(c=>'<th>'+inl(c)+'</th>').join('')+'</tr></thead><tbody>'+
+        rows.map(r=>'<tr>'+r.map(c=>'<td>'+inl(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>');continue}
+    if((m=l.match(/^(?:[-*+•]|•)\s+(.+)/))){flushP();if(!list||list.tag!=='ul'){flushL();list={tag:'ul',items:[]}}list.items.push(m[1]);continue}
+    if((m=l.match(/^\d+[.)]\s+(.+)/))){flushP();if(!list||list.tag!=='ol'){flushL();list={tag:'ol',items:[]}}list.items.push(m[1]);continue}
+    if(/^<\/?(div|table|ul|ol|li|p|h\d|hr|br|section|details|summary)\b/i.test(l)){flush();out.push(raw);continue}
+    flushL();para.push(l);
+  }
+  flush();return out.join('');
+}
 function buildZT(z){return`<div class="kvg" style="margin-top:7px"><div class="kv"><div class="kl">DISTRICT</div><div class="kv-v b">${z.zoningDistrict}</div></div><div class="kv"><div class="kl">MAX FAR</div><div class="kv-v a">${z.maxFAR}</div></div><div class="kv"><div class="kl">FRONT SET</div><div class="kv-v">${z.frontSetback}ft</div></div><div class="kv"><div class="kl">STORIES</div><div class="kv-v">${z.maxStories}</div></div><div class="kv"><div class="kl">COVERAGE</div><div class="kv-v">${z.maxLotCoverage}%</div></div><div class="kv"><div class="kl">HEIGHT</div><div class="kv-v">${z.maxHeightFt}ft</div></div></div>`}
 function buildMT(p){const m=p?.meta||{};return`<div class="kvg"><div class="kv"><div class="kl">TYPE</div><div class="kv-v b" style="font-size:8.5px">${m.projectType||'—'}</div></div><div class="kv"><div class="kl">STORIES</div><div class="kv-v">${m.stories||'—'}</div></div><div class="kv"><div class="kl">GSF</div><div class="kv-v g">${(m.totalSqFt||0).toLocaleString()} SF</div></div><div class="kv"><div class="kl">UNITS</div><div class="kv-v">${m.units||'—'}</div></div><div class="kv"><div class="kl">FAR</div><div class="kv-v a">${(m.FAR||0).toFixed(2)}</div></div><div class="kv"><div class="kl">COV.</div><div class="kv-v">${m.lotCoveragePercent||'—'}%</div></div></div>`}
 function retryPhase(id){if(!phaseRunners[id]){alert('Run analysis first.');return}document.getElementById(`f-${id}`)?.remove();phaseRunners[id]().catch(e=>console.error('Retry:',e))}
@@ -1074,8 +1350,7 @@ async function fetchOSMBuildings(lat,lon){
   try{
     const q=`[out:json][timeout:12];(way["building"](around:150,${lat},${lon}););out geom;`;
     const qEnc=encodeURIComponent(q);
-    let r=await fetch(`https://overpass-api.de/api/interpreter?data=${qEnc}`);
-    if(!r.ok) r=await fetch(`https://overpass.kumi.systems/api/interpreter?data=${qEnc}`);
+    let r=await adiFetchAny([`https://overpass-api.de/api/interpreter?data=${qEnc}`,`https://overpass.kumi.systems/api/interpreter?data=${qEnc}`],10000);
     const d=await r.json();
     S.osmBuildings=d.elements||[];
     L.info(`OSM: ${S.osmBuildings.length} existing buildings`);
@@ -1213,18 +1488,18 @@ async function startAnalysis(){
   let _failure=null;
   try{
     // Phase 1: Site Research + geocode
-    await runPhase_site(); await delay(400);
+    await runPhase_site();
     // Phase 2: Zoning
-    await runPhase_zone(); await delay(300);
+    await runPhase_zone();
     // Phase 3: County Records / OSM Survey
-    await runPhase_record(); await delay(300);
+    await runPhase_record();
     // Phase 4: Show Development Options → user selects → continues
     await runPhase_opts(); // pauses until selection
-    await delay(400);
+    
     // Phase 5: Competitor Research
-    await runPhase_comp(); await delay(400);
+    await runPhase_comp();
     // Phase 6: Expert Floor Plan
-    await runPhase_plan(); await delay(400);
+    await runPhase_plan();
     // Phase 7: Permit Checklist
     await runPhase_chk(); await delay(400);
     // Phase 8: Feasibility Study
@@ -1289,7 +1564,7 @@ async function runPhase_site(){
   try{
     let prompt=`Research property: "${S.addr}"\n1. Governing jurisdiction (city/county + building dept)\n2. Current land use and existing structure type\n3. Neighborhood context (urban density, adjacent uses)\n4. Topography, slope, aspect (north-facing?)\n5. Infrastructure (sewer, water, gas, fiber)\n6. Transit proximity (walk score, nearest transit)\n7. Key redevelopment opportunity in one sentence\n\nIMPORTANT: Do NOT speculate on lot dimensions, setbacks, FAR, height, or zone codes — those come from the GIS + zoning research phase that follows. Stay on context items 1–7.`;
     if(S.img64){const imgA=await callAIWithImg(`Analyze site for: ${S.addr}. Describe: existing structure condition, lot coverage, setback violations, orientation, neighboring scale, opportunities for passive solar.`,S.img64,S.imgType,SYS,600);prompt+=`\n\nSite photo analysis:\n${imgA}`;addFind('img','📷 Site Photo',fmt(imgA))}
-    const res=await callAIWithRetry([{role:'user',content:prompt}],SYS,1500);
+    const res=await callAIWithRetry([{role:'user',content:prompt}],SYS,2600);
     // Geocode
     try{
       const gr=await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(S.addr)}&format=json&limit=1&countrycodes=us&addressdetails=1`,{headers:{'User-Agent':'ArchDrawIntel/1.0'}});
@@ -1380,7 +1655,7 @@ async function runPhase_zone(){
     // to the chart-verified codeURL + notes so it doesn't fabricate
     // municipal-code section numbers (e.g. KZC §115.10.020 was made up).
     const matrixAnchor=z._zoneMatrixVerified?`\n\nAUTHORITATIVE SOURCE — DO NOT CONTRADICT:\n  Verified municipal-code URL: ${z._zoneMatrixURL||'(see matrix entry)'}\n  Chart-confirmed dimensional standards: front ${z.frontSetback}ft / rear ${z.rearSetback}ft / sides ${z.leftSetback}-${z.rightSetback}ft / height ${z.maxHeightFt}ft / FAR ${z.maxFAR} / coverage ${z.maxLotCoverage}%\n  Verification date: ${z._zoneMatrixDate||'recent'}\n  Local rule notes: ${(z.notes||'').substring(0,800)}\n\nWhen you cite a code section, use ONLY the URL above. Do NOT invent municipal-code section numbers.`:'';
-    const zt=await callAIWithRetry([{role:'user',content:`Expert zoning analysis for "${S.addr}" — ${z.zoningDistrict}, ${z.jurisdiction}, ${z.state}.\nCover: by-right vs conditional development options, setbacks front ${z.frontSetback}/rear ${z.rearSetback}/sides ${z.leftSetback}-${z.rightSetback}ft, FAR ${z.maxFAR}, ${z.maxLotCoverage}% coverage, ${z.maxStories} stories, ADU rights: ${z.aduAllowed}. Note any density bonus programs, SB9 rights, or form-based code options.${matrixAnchor}`}],SYS,1000);
+    const ztP=callAIWithRetry([{role:'user',content:`Expert zoning analysis for "${S.addr}" — ${z.zoningDistrict}, ${z.jurisdiction}, ${z.state}.\nCover: by-right vs conditional development options, setbacks front ${z.frontSetback}/rear ${z.rearSetback}/sides ${z.leftSetback}-${z.rightSetback}ft, FAR ${z.maxFAR}, ${z.maxLotCoverage}% coverage, ${z.maxStories} stories, ADU rights: ${z.aduAllowed}. Note any density bonus programs, SB9 rights, or form-based code options.${matrixAnchor}`}],SYS,3500);
     phSet('zone','done',`${((Date.now()-t)/1000).toFixed(1)}s`);
     const lotNote=z._lotSource?`<div id="adiLotSrcNote" style="margin-top:6px;padding:5px 8px;border:1px dashed var(--brd);border-radius:3px;font-size:9px;color:var(--txt3)">\uD83D\uDCCE Lot dims source: <strong>${z._lotSource}</strong> \u00B7 confidence: <em>${z._lotConfidence}</em></div>`:'';
     const matrixNote=z._zoneMatrixVerified?`<div style="margin-top:4px;padding:5px 8px;border:1px solid rgba(34,224,138,.35);border-radius:3px;font-size:9px;color:var(--green)">\u2713 Zoning standards <strong>verified</strong> against ${z.jurisdiction} municipal code (${z._zoneMatrixDate}) \u00B7 <a href="${z._zoneMatrixURL}" target="_blank" style="color:var(--blue)">open code \u2192</a></div>`:'';
@@ -1403,7 +1678,7 @@ async function runPhase_zone(){
       if(!parts.length&&!warn)return '';
       return `<div style="margin-top:4px;padding:6px 8px;border:1px solid rgba(180,140,255,.35);border-radius:3px;font-size:9px;color:var(--purple,#b48cff);background:rgba(180,140,255,.05)"><strong>WA statewide</strong> · ${parts.join(' · ')}${warn}</div>`;
     })():'';
-    addFind('zone','📋 Zoning',fmt(zt)+buildZT(z)+lotNote+matrixNote+mhNote+swNote);S._z=z;phaseRunners.zone=runPhase_zone;
+    const _zx=buildZT(z)+lotNote+matrixNote+mhNote+swNote;addFind('zone','📋 Zoning','<div class="adi-pending">Writing the zoning analysis…</div>'+_zx);adiRefreshLotNote();ztP.then(zt=>{const _b=document.querySelector('#f-zone .fbbody');if(_b){_b.innerHTML=fmt(zt)+_zx}else{addFind('zone','📋 Zoning',fmt(zt)+_zx)}adiRefreshLotNote()}).catch(err=>{const _p=document.querySelector('#f-zone .adi-pending');if(_p)_p.textContent='The zoning write-up could not be generated: '+(err&&err.message||err);L.warn('Zoning write-up failed: '+(err&&err.message||err))});S._z=z;phaseRunners.zone=runPhase_zone;
   }catch(e){phSet('zone','error',`${((Date.now()-t)/1000).toFixed(1)}s`);addFind('zone','📋 Zoning',`<div class="ebox">${e.message}</div>`);throw e}
 }
 
@@ -1417,8 +1692,7 @@ async function runPhase_record(){
     try{
       const q=`[out:json][timeout:15];(way["building"](around:80,${S.lat},${S.lon});way["landuse"](around:80,${S.lat},${S.lon});node["addr:housenumber"](around:30,${S.lat},${S.lon}););out geom tags;`;
       const qEnc=encodeURIComponent(q);
-      let r=await fetch(`https://overpass-api.de/api/interpreter?data=${qEnc}`);
-      if(!r.ok) r=await fetch(`https://overpass.kumi.systems/api/interpreter?data=${qEnc}`);
+      let r=await adiFetchAny([`https://overpass-api.de/api/interpreter?data=${qEnc}`,`https://overpass.kumi.systems/api/interpreter?data=${qEnc}`],10000);
       const d=await r.json();S.osmBuildings=d.elements||[];
       if(S.osmBuildings.length){
         osmFound=true;
@@ -1890,7 +2164,7 @@ Then recommend:
 **Optimal unit mix** for current market demand
 **2 structural improvements** over typical code minimum (with specific member sizes)
 **1 green technology** with proven market ROI in this market`
-    }],SYS,1000,120000); // 120s timeout — comp phase often hits 90s due to expanded prompt and source-citation requirement
+    }],SYS,3200,120000); // 120s timeout — comp phase often hits 90s due to expanded prompt and source-citation requirement
     phSet('comp','done',`${((Date.now()-t)/1000).toFixed(1)}s`);
     if(S._compInterval){clearInterval(S._compInterval);S._compInterval=null;}addFind('comp','🏆 Competitor Analysis & Market Intelligence',fmt(res));S.competitors=res;phaseRunners.comp=runPhase_comp;
     // ── Cross-check with permit-portal registry (public permit data) ──
