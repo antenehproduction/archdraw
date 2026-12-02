@@ -5026,6 +5026,8 @@ function renderFPCalcPanel(d){
     +'<div class="fpc-row"><label class="fpc-lbl">Base units</label><input id="fpc-units" class="fpc-inp" type="number" value="'+defUnits+'" step="1" min="1" max="30" oninput="adiCalcUpdate()"></div>'
     +'<div class="fpc-row"><label class="fpc-lbl">SF per unit</label><input id="fpc-sf" class="fpc-inp" type="number" value="'+defSF+'" step="50" min="400" oninput="adiCalcUpdate()"></div>'
     +'<div class="fpc-row"><label class="fpc-lbl">Loan rate (%)</label><input id="fpc-rate" class="fpc-inp" type="number" value="8.50" step="0.25" min="3" max="20" oninput="adiCalcUpdate()"></div>'
+    +'<div class="fpc-row"><label class="fpc-lbl">Permit months</label><input id="fpc-pm" class="fpc-inp" type="number" value="10" step="1" min="1" max="36" oninput="adiCalcUpdate()"></div>'
+    +'<div class="fpc-row"><label class="fpc-lbl">Build months</label><input id="fpc-bm" class="fpc-inp" type="number" value="12" step="1" min="1" max="48" oninput="adiCalcUpdate()"></div>'
     +'</div>'
     +'<div id="fp-scenarios" class="fp-scens"></div>'
     +'<div class="fpc-actions"><button class="fpc-dl" onclick="adiDownloadFPC()">&#8595; Export Scenarios (.xlsx)</button></div>'
@@ -5043,7 +5045,9 @@ function adiCalcUpdate(){
       units:Math.max(1,Math.round(gv('fpc-units',6))),
       sfpu:Math.max(400,Math.round(gv('fpc-sf',1500)/50)*50),
       rate:gv('fpc-rate',8.5)/100,
-      permitMo:10,buildMo:12,sellMo:4,ltc:.75
+      permitMo:Math.max(1,Math.round(gv('fpc-pm',10))),
+      buildMo:Math.max(1,Math.round(gv('fpc-bm',12))),
+      sellMo:4,ltc:.75
     };
     S._fpcLiveInp=inp;
     const res=_adiRunFPScenarios(inp);
