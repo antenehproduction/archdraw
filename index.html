@@ -661,6 +661,19 @@ code,kbd,pre,.mono,#log-panel,.kv-v,.stab,#pt-site,.ph-t{font-family:var(--mono)
 .fpc-dl{font-family:var(--ui);font-size:12px;font-weight:500;padding:7px 14px;border:1px solid var(--line2);border-radius:var(--r-sm);background:transparent;color:var(--txt2);cursor:pointer;transition:border-color .15s,color .15s}
 .fpc-dl:hover{border-color:var(--blue);color:var(--blue)}
 .fpc-caveat{font-size:10px;color:var(--txt3);line-height:1.6;padding:8px 10px;background:rgba(255,255,255,.025);border-radius:var(--r-sm)}
+.fp-sub{font-size:11px;color:var(--txt3);margin-top:1px;margin-bottom:6px}
+.fp-sec{margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.07)}
+.fp-sec-ttl{font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--txt3);text-transform:uppercase;margin-bottom:5px}
+.fp-tl{display:flex;gap:5px;flex-wrap:wrap}
+.fp-pill{font-size:10px;font-family:var(--mono);padding:2px 7px;border-radius:3px;background:rgba(255,255,255,.06);color:var(--txt2);white-space:nowrap}
+.fp-pill-hi{color:var(--txt)}
+.fp-2col{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.07)}
+.fp-breakdown{display:flex;flex-direction:column;gap:2px}
+.fp-br{display:flex;justify-content:space-between;align-items:baseline;font-size:10.5px;line-height:1.6}
+.fp-br-lbl{color:var(--txt3);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:4px}
+.fp-br-val{font-family:var(--mono);color:var(--txt2);flex-shrink:0;text-align:right}
+.fp-br-sep{border:none;border-top:1px solid rgba(255,255,255,.08);margin:3px 0}
+.fp-br-tot .fp-br-lbl,.fp-br-tot .fp-br-val{font-weight:600;color:var(--txt)}
 
 </style>
 </head>
@@ -5040,15 +5053,57 @@ function adiCalcUpdate(){
     const fp=function(v){return(v*100).toFixed(1)+'%'};
     const vc=function(v){return v==='GO'?'var(--green)':v==='MARGINAL'?'var(--amber)':'var(--coral)'};
     sc.innerHTML=res.scens.map(function(r){
+      var eqM=r.eqMult!==null?r.eqMult.toFixed(2)+'x':'N/A';
+      var prog=r.units+' units · '+r.sfPU.toLocaleString()+' SF/unit · '+r.totalSF.toLocaleString()+' total SF'+(r.affOS>0?' ('+r.affOS+' affordable)':'');
       return '<div class="fp-sc">'
+        // header
         +'<div class="fp-sc-hdr"><span class="fp-sc-name">'+adiEscapeHtml(r.sc.name)+'</span>'
         +'<span class="fp-verd" style="color:'+vc(r.verdict)+'">'+r.verdict+'</span></div>'
+        +'<div class="fp-sub">'+prog+'</div>'
+        // key returns
         +'<div class="fp-mets">'
         +'<div class="fp-m"><span class="fp-ml">Net profit</span><span class="fp-mv" style="color:'+(r.profit>0?'var(--green)':'var(--coral)')+'">'+f$(r.profit)+'</span></div>'
         +'<div class="fp-m"><span class="fp-ml">Profit / cost</span><span class="fp-mv" style="color:'+(r.passPOC?'var(--green)':'var(--coral)')+'">'+fp(r.poc)+'</span></div>'
         +'<div class="fp-m"><span class="fp-ml">Levered IRR</span><span class="fp-mv" style="color:'+(r.passIRR?'var(--green)':'var(--coral)')+'">'+( r.levIRR!==null?fp(r.levIRR):'N/A')+'</span></div>'
-        +'<div class="fp-m"><span class="fp-ml">Peak loan</span><span class="fp-mv">'+f$(r.peakLoan)+'</span></div>'
-        +'</div></div>';
+        +'<div class="fp-m"><span class="fp-ml">Equity multiple</span><span class="fp-mv">'+eqM+'</span></div>'
+        +'</div>'
+        // timeline
+        +'<div class="fp-sec"><div class="fp-sec-ttl">Timeline</div>'
+        +'<div class="fp-tl">'
+        +'<span class="fp-pill">Permit '+r.sc.permitMo+'mo</span>'
+        +'<span class="fp-pill">Build '+r.sc.buildMo+'mo</span>'
+        +'<span class="fp-pill">Sell '+r.sc.sellMo+'mo</span>'
+        +'<span class="fp-pill fp-pill-hi">Total '+r.totMo+'mo</span>'
+        +'<span class="fp-pill">Hold '+r.holdMo+'mo</span>'
+        +'</div></div>'
+        // cost + revenue 2-col
+        +'<div class="fp-2col">'
+        // cost breakdown
+        +'<div><div class="fp-sec-ttl">Cost breakdown</div>'
+        +'<div class="fp-breakdown">'
+        +'<div class="fp-br"><span class="fp-br-lbl">Acquisition</span><span class="fp-br-val">'+f$(r.acqTot)+'</span></div>'
+        +'<div class="fp-br"><span class="fp-br-lbl">Hard costs</span><span class="fp-br-val">'+f$(r.hTot)+'</span></div>'
+        +'<div class="fp-br"><span class="fp-br-lbl">Soft costs</span><span class="fp-br-val">'+f$(r.sTot)+'</span></div>'
+        +'<div class="fp-br"><span class="fp-br-lbl">Developer fee</span><span class="fp-br-val">'+f$(r.devFeeAmt)+'</span></div>'
+        +'<div class="fp-br"><span class="fp-br-lbl">Financing</span><span class="fp-br-val">'+f$(r.totInt+r.ptsAmt)+'</span></div>'
+        +'<hr class="fp-br-sep">'
+        +'<div class="fp-br fp-br-tot"><span class="fp-br-lbl">Total dev cost</span><span class="fp-br-val">'+f$(r.totCost)+'</span></div>'
+        +'<div class="fp-br"><span class="fp-br-lbl" style="font-size:9px">Equity in</span><span class="fp-br-val" style="font-size:9px;color:var(--txt3)">'+f$(r.eqDrawn)+'</span></div>'
+        +'<div class="fp-br"><span class="fp-br-lbl" style="font-size:9px">Peak loan</span><span class="fp-br-val" style="font-size:9px;color:var(--txt3)">'+f$(r.peakLoan)+'</span></div>'
+        +'</div></div>'
+        // revenue
+        +'<div><div class="fp-sec-ttl">Revenue</div>'
+        +'<div class="fp-breakdown">'
+        +'<div class="fp-br"><span class="fp-br-lbl">Gross sales</span><span class="fp-br-val">'+f$(r.grossSales)+'</span></div>'
+        +'<div class="fp-br"><span class="fp-br-lbl">Disposition</span><span class="fp-br-val" style="color:var(--coral)">('+f$(r.dispC)+')</span></div>'
+        +'<div class="fp-br"><span class="fp-br-lbl">Net sales</span><span class="fp-br-val">'+f$(r.netSales)+'</span></div>'
+        +'<hr class="fp-br-sep">'
+        +'<div class="fp-br fp-br-tot"><span class="fp-br-lbl">Net profit</span><span class="fp-br-val" style="color:'+(r.profit>0?'var(--green)':'var(--coral)')+'">'+f$(r.profit)+'</span></div>'
+        +'<div class="fp-br"><span class="fp-br-lbl" style="font-size:9px">Margin on sales</span><span class="fp-br-val" style="font-size:9px;color:var(--txt3)">'+fp(r.margin)+'</span></div>'
+        +'<div class="fp-br"><span class="fp-br-lbl" style="font-size:9px">Unlev. IRR</span><span class="fp-br-val" style="font-size:9px;color:var(--txt3)">'+(r.unlIRR!==null?fp(r.unlIRR):'N/A')+'</span></div>'
+        +'</div></div>'
+        +'</div>'  // end fp-2col
+        +'</div>'; // end fp-sc
     }).join('');
   }catch(e){L.warn('FPC update error: '+(e&&e.message||e))}
 }
