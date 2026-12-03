@@ -639,6 +639,70 @@ code,kbd,pre,.mono,#log-panel,.kv-v,.stab,#pt-site,.ph-t{font-family:var(--mono)
 /* Leaflet attribution */
 .leaflet-control-attribution{font-size:11px!important}
 
+/* ═══ Pro Forma Calculator ═══ */
+#pf-view{display:none;position:absolute;inset:0;overflow-y:auto;background:var(--ink0);z-index:10;padding:16px}
+.pf-wrap{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 380px;gap:16px;align-items:start}
+.pf-left{display:flex;flex-direction:column;gap:10px}
+.pf-right{position:sticky;top:0;display:flex;flex-direction:column;gap:10px}
+.pf-sec{background:var(--ink1);border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden}
+.pf-sec-hdr{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;cursor:pointer;user-select:none}
+.pf-sec-ttl{font-size:11px;font-weight:600;color:var(--txt);letter-spacing:.03em}
+.pf-sec-num{font-size:9px;font-weight:700;padding:1px 6px;border-radius:3px;background:rgba(127,176,255,.15);color:var(--blue);letter-spacing:.05em;margin-right:8px}
+.pf-sec-body{padding:10px 12px 12px;border-top:1px solid var(--line)}
+.pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px}
+.pf-grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px 12px}
+.pf-field{display:flex;flex-direction:column;gap:3px}
+.pf-field.span2{grid-column:span 2}
+.pf-lbl{font-size:10px;font-weight:600;color:var(--txt3);letter-spacing:.02em;white-space:nowrap}
+.pf-inp{background:var(--ink2);border:1px solid var(--line2);border-radius:var(--r-sm);padding:5px 8px;color:var(--txt);font-family:var(--mono);font-size:12px;width:100%;min-width:0}
+.pf-inp:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px rgba(127,176,255,.18)}
+.pf-inp-sm{font-size:11px;padding:4px 6px}
+.pf-sel{background:var(--ink2);border:1px solid var(--line2);border-radius:var(--r-sm);padding:5px 8px;color:var(--txt);font-family:var(--ui);font-size:11px;width:100%;cursor:pointer}
+.pf-type-row{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.pf-type-btn{font-family:var(--ui);font-size:10px;font-weight:500;padding:4px 10px;border:1px solid var(--line2);border-radius:4px;background:transparent;color:var(--txt3);cursor:pointer;transition:all .15s}
+.pf-type-btn.on{border-color:var(--blue);color:var(--blue);background:rgba(127,176,255,.1)}
+.pf-unit-tbl{width:100%;border-collapse:collapse;font-size:11px}
+.pf-unit-tbl th{font-size:9px;font-weight:700;letter-spacing:.06em;color:var(--txt3);text-transform:uppercase;padding:0 6px 6px;text-align:left;border-bottom:1px solid var(--line)}
+.pf-unit-tbl td{padding:4px 4px}
+.pf-unit-tbl tr+tr td{border-top:1px solid rgba(255,255,255,.04)}
+.pf-unit-rm{background:none;border:none;color:var(--coral);cursor:pointer;font-size:11px;padding:2px 4px;opacity:.6}
+.pf-unit-rm:hover{opacity:1}
+.pf-add-row{font-family:var(--ui);font-size:10px;padding:4px 10px;border:1px dashed var(--line2);border-radius:var(--r-sm);background:transparent;color:var(--txt3);cursor:pointer;margin-top:8px}
+.pf-add-row:hover{border-color:var(--blue);color:var(--blue)}
+.pf-results{background:var(--ink1);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px}
+.pf-res-ttl{font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--txt3);text-transform:uppercase;margin-bottom:10px}
+.pf-res-verdict{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:var(--r-sm);margin-bottom:10px;border:1px solid transparent}
+.pf-res-verdict.go{background:rgba(76,217,100,.08);border-color:rgba(76,217,100,.25)}
+.pf-res-verdict.marg{background:rgba(255,214,10,.06);border-color:rgba(255,214,10,.2)}
+.pf-res-verdict.nogo{background:rgba(255,101,85,.08);border-color:rgba(255,101,85,.25)}
+.pf-verd-lbl{font-size:10px;font-weight:600;color:var(--txt2)}
+.pf-verd-val{font-size:14px;font-weight:700;font-family:var(--mono)}
+.pf-metrics{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.pf-metric{background:var(--ink2);border-radius:var(--r-sm);padding:7px 9px}
+.pf-metric-lbl{font-size:9px;color:var(--txt3);margin-bottom:2px}
+.pf-metric-val{font-size:13px;font-weight:600;font-family:var(--mono);color:var(--txt)}
+.pf-metric-sub{font-size:9px;color:var(--txt3);margin-top:1px}
+.pf-stack{display:flex;flex-direction:column;gap:3px;margin:10px 0}
+.pf-stack-row{display:flex;justify-content:space-between;font-size:11px;line-height:1.6}
+.pf-stack-lbl{color:var(--txt3);flex:1}
+.pf-stack-val{font-family:var(--mono);color:var(--txt2);flex-shrink:0}
+.pf-stack-tot .pf-stack-lbl,.pf-stack-tot .pf-stack-val{font-weight:600;color:var(--txt)}
+.pf-stack-sep{border:none;border-top:1px solid var(--line);margin:3px 0}
+.pf-sens-wrap{background:var(--ink1);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px}
+.pf-sens-ttl{font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--txt3);text-transform:uppercase;margin-bottom:2px}
+.pf-sens-sub{font-size:9px;color:var(--txt3);margin-bottom:9px}
+.pf-sens-tbl{width:100%;border-collapse:collapse;font-size:9.5px}
+.pf-sens-tbl th{padding:3px 5px;text-align:center;font-weight:600;color:var(--txt3);font-size:9px}
+.pf-sens-tbl td{padding:3px 5px;text-align:center;border-radius:2px;font-family:var(--mono)}
+.pf-break-even{background:var(--ink1);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px}
+.pf-action-bar{max-width:1200px;margin:12px auto 0;display:flex;gap:8px;align-items:center}
+.pf-btn-pri{font-family:var(--ui);font-size:12px;font-weight:500;padding:8px 18px;border:none;border-radius:var(--r-sm);background:var(--blue);color:#fff;cursor:pointer}
+.pf-btn-pri:hover{opacity:.88}
+.pf-btn-sec{font-family:var(--ui);font-size:12px;font-weight:500;padding:8px 16px;border:1px solid var(--line2);border-radius:var(--r-sm);background:transparent;color:var(--txt2);cursor:pointer}
+.pf-btn-sec:hover{border-color:var(--blue);color:var(--blue)}
+.pf-hint{font-size:10px;color:var(--txt3);margin-left:auto}
+@media(max-width:900px){.pf-wrap{grid-template-columns:1fr}.pf-right{position:static}}
+
 /* ═══ Future Proof Infill Calculator ═══ */
 .fpc-wrap{font-family:var(--ui);padding:4px 0}
 .fpc-desc{font-size:12px;color:var(--txt3);margin-bottom:12px;line-height:1.5}
@@ -771,6 +835,8 @@ code,kbd,pre,.mono,#log-panel,.kv-v,.stab,#pt-site,.ph-t{font-family:var(--mono)
         <button id="v-3d" onclick="setView('3d')">🏗 3D</button>
       </div>
       <div class="psep"></div>
+      <button id="v-pf" onclick="setView('pf');pfLazyRender()">&#128202; PRO FORMA</button>
+      <div class="psep"></div>
       <div id="sheet-tabs"></div>
       <div class="sp"></div>
       <button class="ptbtn b" onclick="fitPlan()" title="Fit to screen">FIT</button>
@@ -806,6 +872,8 @@ code,kbd,pre,.mono,#log-panel,.kv-v,.stab,#pt-site,.ph-t{font-family:var(--mono)
       <canvas id="plan-canvas"></canvas>
       <!-- 3D canvas -->
       <canvas id="three-canvas"></canvas>
+      <!-- Pro Forma calculator view -->
+      <div id="pf-view"></div>
       <!-- overlays -->
       <div id="legend"></div>
       <div id="zoom-hint">Scroll to zoom · Drag to pan</div>
@@ -4180,9 +4248,10 @@ function scaleBar(ctx,x,y,scl,unitFt){
 // ═══ VIEW MANAGEMENT ═══
 function setView(v){
   S.view=v;
-  ['map','plan','3d'].forEach(x=>{document.getElementById(`v-${x}`).classList.toggle('on',x===v)});
+  ['map','plan','3d','pf'].forEach(x=>{const b=document.getElementById(`v-${x}`);if(b)b.classList.toggle('on',x===v)});
   const mapView=document.getElementById('map-view');const planCv=document.getElementById('plan-canvas');const threeCv=document.getElementById('three-canvas');
-  mapView.classList.toggle('vis',v==='map');planCv.style.display=v==='plan'?'block':'none';threeCv.style.display=v==='3d'?'block':'none';
+  const pfView=document.getElementById('pf-view');
+  mapView.classList.toggle('vis',v==='map');planCv.style.display=v==='plan'?'block':'none';threeCv.style.display=v==='3d'?'block':'none';if(pfView)pfView.style.display=v==='pf'?'block':'none';
   document.getElementById('legend').classList.toggle('vis',v==='plan'&&!!S.plan);
   const zh=document.getElementById('zoom-hint');if(zh)zh.classList.remove('vis'); // UX-3: hide zoom hint on all view switches
   if(v==='plan'&&S.plan){requestAnimationFrame(()=>renderSheet(S.activeSheet));document.getElementById('zoom-hint').classList.add('vis');setTimeout(()=>document.getElementById('zoom-hint').classList.remove('vis'),3000)}
@@ -4937,6 +5006,460 @@ ${tiData&&tiData.hard_stops&&tiData.hard_stops.length?`<div class="feas-sec" sty
   addFind('fpCalc','🔢 Future Proof Infill Calculator',renderFPCalcPanel(S._feasData));
   setTimeout(adiCalcUpdate,0);
   phaseRunners.feas=runPhase_feasibility;
+}
+
+// ─── Shared IRR calculator (used by ProForma and FPC) ───
+function adiIRRCalc(cfs){if(!cfs||!cfs.some(c=>c>0)||!cfs.some(c=>c<0))return null;let r=.08/12;for(let i=0;i<400;i++){let n=0,dn=0;cfs.forEach(function(cf,t){var pv=Math.pow(1+r,-t);n+=cf*pv;dn-=t*cf*pv/(1+r)});if(Math.abs(dn)<1e-14)break;var dl=n/dn;r-=dl;if(r<-.9999)r=.001;if(Math.abs(dl)<1e-10)break}return Math.pow(1+r,12)-1}
+
+// ─── Pro Forma Calculator ───
+S._pf={
+  type:"SFR",
+  projectName:"",
+  land:650000,landClosingPct:1.0,dd:3500,
+  units:[{beds:3,baths:2,finSF:2200,garSF:400,salePrice:925000}],
+  sitework:28000,demo:0,hardSF:285,garHardSF:65,hardContPct:10,
+  aePct:7,permitBase:18000,impactFeeUnit:9500,survey:2800,
+  legal:6500,bldRiskPct:1.5,staging:4500,softContPct:5,
+  commPct:2.5,escrowPct:0.6,transferTaxPct:1.1,
+  ltc:70,rate:8.5,termAdjMo:0,ptsPct:1.5,
+  preDev:2,permitMo:6,buildMo:10,salesMo:3
+};
+var _pfRendered=false;
+
+function pfLazyRender(){
+  if(!_pfRendered){_pfRendered=true;var el=document.getElementById("pf-view");if(el)el.innerHTML=pfBuildHTML();setTimeout(pfUpdate,0)}
+}
+
+function pfSetType(t){
+  S._pf.type=t;
+  var maxU={SFR:1,Duplex:2,Triplex:3,"4-Plex":4,Townhouse:4}[t]||4;
+  while(S._pf.units.length>maxU)S._pf.units.pop();
+  while(S._pf.units.length<(t==="Duplex"?2:t==="Triplex"?3:1)&&S._pf.units.length<maxU){
+    S._pf.units.push({beds:3,baths:2,finSF:1800,garSF:200,salePrice:750000});
+  }
+  var el=document.getElementById("pf-view");if(el){el.innerHTML=pfBuildHTML();pfUpdate()}
+}
+
+function pfAddUnit(){
+  var maxU={SFR:1,Duplex:2,Triplex:3,"4-Plex":4,Townhouse:4}[S._pf.type]||4;
+  if(S._pf.units.length>=maxU){alert("Maximum "+maxU+" units for "+S._pf.type+".");return}
+  S._pf.units.push({beds:3,baths:2,finSF:1800,garSF:200,salePrice:750000});
+  var el=document.getElementById("pf-view");if(el){el.innerHTML=pfBuildHTML();pfUpdate()}
+}
+
+function pfRemoveUnit(i){
+  if(S._pf.units.length<=1){alert("At least one unit required.");return}
+  S._pf.units.splice(i,1);
+  var el=document.getElementById("pf-view");if(el){el.innerHTML=pfBuildHTML();pfUpdate()}
+}
+
+function pfReadInputs(){
+  var g=function(id,def){var e=document.getElementById(id);if(!e)return def;var v=parseFloat(e.value);return isNaN(v)?def:v};
+  var gs=function(id,def){var e=document.getElementById(id);return e?e.value:def};
+  S._pf.projectName=gs("pf-pname","");
+  S._pf.land=g("pf-land",650000);
+  S._pf.landClosingPct=g("pf-lcp",1.0);
+  S._pf.dd=g("pf-dd",3500);
+  S._pf.sitework=g("pf-site",28000);
+  S._pf.demo=g("pf-demo",0);
+  S._pf.hardSF=g("pf-hsf",285);
+  S._pf.garHardSF=g("pf-ghsf",65);
+  S._pf.hardContPct=g("pf-hcont",10);
+  S._pf.aePct=g("pf-ae",7);
+  S._pf.permitBase=g("pf-perm",18000);
+  S._pf.impactFeeUnit=g("pf-impact",9500);
+  S._pf.survey=g("pf-survey",2800);
+  S._pf.legal=g("pf-legal",6500);
+  S._pf.bldRiskPct=g("pf-brisk",1.5);
+  S._pf.staging=g("pf-stag",4500);
+  S._pf.softContPct=g("pf-scont",5);
+  S._pf.commPct=g("pf-comm",2.5);
+  S._pf.escrowPct=g("pf-escrow",0.6);
+  S._pf.transferTaxPct=g("pf-reet",1.1);
+  S._pf.ltc=g("pf-ltc",70);
+  S._pf.rate=g("pf-rate",8.5);
+  S._pf.ptsPct=g("pf-pts",1.5);
+  S._pf.preDev=g("pf-predev",2);
+  S._pf.permitMo=g("pf-pmmo",6);
+  S._pf.buildMo=g("pf-bmmo",10);
+  S._pf.salesMo=g("pf-smo",3);
+  S._pf.units.forEach(function(u,i){
+    u.beds=g("pf-u"+i+"-beds",u.beds);
+    u.baths=g("pf-u"+i+"-baths",u.baths);
+    u.finSF=g("pf-u"+i+"-sf",u.finSF);
+    u.garSF=g("pf-u"+i+"-garsf",u.garSF);
+    u.salePrice=g("pf-u"+i+"-sale",u.salePrice);
+  });
+}
+
+function pfCalc(p){
+  var totalFinSF=p.units.reduce(function(s,u){return s+u.finSF},0);
+  var totalGarSF=p.units.reduce(function(s,u){return s+u.garSF},0);
+  var n=p.units.length;
+  var landClose=p.land*(p.landClosingPct/100);
+  var acqTot=p.land+landClose+p.dd;
+  var vertFin=totalFinSF*(p.hardSF);
+  var vertGar=totalGarSF*(p.garHardSF);
+  var hBase=p.sitework+p.demo+vertFin+vertGar;
+  var hCont=hBase*(p.hardContPct/100);
+  var hTot=hBase+hCont;
+  var ae=hTot*(p.aePct/100);
+  var permImpact=p.permitBase+n*p.impactFeeUnit;
+  var bldRisk=hTot*(p.bldRiskPct/100);
+  var sBase=ae+permImpact+p.survey+p.legal+bldRisk+p.staging;
+  var sCont=sBase*(p.softContPct/100);
+  var sTot=sBase+sCont;
+  var costBF=acqTot+hTot+sTot;
+  var holdMo=p.permitMo+p.buildMo;
+  var totMo=p.preDev+holdMo+p.salesMo;
+  var loanAmt=costBF*(p.ltc/100);
+  var ptsAmt=loanAmt*(p.ptsPct/100);
+  var moR=(p.rate/100)/12;
+  var interest=loanAmt*moR*holdMo;
+  var finTot=ptsAmt+interest;
+  var totCost=costBF+finTot;
+  var eqReq=costBF-loanAmt+ptsAmt;
+  var grossRev=p.units.reduce(function(s,u){return s+u.salePrice},0);
+  var comm=grossRev*(p.commPct/100);
+  var escrow=grossRev*(p.escrowPct/100);
+  var reet=grossRev*(p.transferTaxPct/100);
+  var dispTot=comm+escrow+reet;
+  var netRev=grossRev-dispTot;
+  var profit=netRev-totCost;
+  var poc=totCost>0?profit/totCost:0;
+  var margin=grossRev>0?profit/grossRev:0;
+  var eqMult=eqReq>0?(eqReq+profit)/eqReq:null;
+  var cfArr=new Array(totMo+1).fill(0);
+  cfArr[0]-=eqReq;
+  var intMo=holdMo>0?interest/holdMo:0;
+  for(var m=1;m<=holdMo;m++)cfArr[p.preDev+m]-=intMo;
+  var revMo=netRev/Math.max(p.salesMo,1);
+  for(var s=1;s<=p.salesMo;s++)cfArr[p.preDev+holdMo+s]+=revMo;
+  var levIRR=adiIRRCalc(cfArr);
+  var uCF=new Array(totMo+1).fill(0);
+  uCF[0]-=totCost;
+  for(var s2=1;s2<=p.salesMo;s2++)uCF[p.preDev+holdMo+s2]+=netRev/Math.max(p.salesMo,1);
+  var unlIRR=adiIRRCalc(uCF);
+  var beGross=totCost/(1-(p.commPct+p.escrowPct+p.transferTaxPct)/100);
+  var beSalePerUnit=n>0?beGross/n:beGross;
+  var verdict=poc>=.18&&margin>=.15&&(levIRR===null||levIRR>=.20)?"GO":poc>=.08&&profit>0?"MARGINAL":"NO-GO";
+  var STEPS=[-0.15,-0.075,0,0.075,0.15];
+  var sens=STEPS.map(function(hr){
+    return STEPS.map(function(sr){
+      var hAdj=hTot*(1+hr);
+      var cAdj=acqTot+hAdj+sTot*(1+hr)+finTot;
+      var gAdj=grossRev*(1+sr);
+      var dAdj=gAdj*((p.commPct+p.escrowPct+p.transferTaxPct)/100);
+      var pAdj=(gAdj-dAdj)-cAdj;
+      return cAdj>0?pAdj/cAdj:0;
+    });
+  });
+  return{n,totalFinSF,totalGarSF,
+    acqTot,landClose,hBase,hCont,hTot,vertFin,vertGar,
+    ae,permImpact,bldRisk,sBase,sCont,sTot,
+    costBF,loanAmt,ptsAmt,interest,finTot,totCost,eqReq,
+    grossRev,comm,escrow,reet,dispTot,netRev,profit,
+    poc,margin,eqMult,levIRR,unlIRR,beSalePerUnit,verdict,
+    holdMo,totMo,sens};
+}
+
+function pfUpdate(){
+  try{
+    pfReadInputs();
+    var r=pfCalc(S._pf);
+    var f$=function(n){if(n===null||n===undefined||isNaN(n))return"N/A";return n>=1e6?"$"+(n/1e6).toFixed(2)+"M":n<0?"-$"+Math.round(-n/1000)+"K":"$"+Math.round(n/1000)+"K"};
+    var fp=function(v){return v===null||v===undefined||isNaN(v)?"N/A":(v*100).toFixed(1)+"%"};
+    var vd=document.getElementById("pf-vd");
+    if(vd){vd.className="pf-res-verdict "+(r.verdict==="GO"?"go":r.verdict==="MARGINAL"?"marg":"nogo");vd.innerHTML="<span class=\"pf-verd-lbl\">Project Verdict</span><span class=\"pf-verd-val\" style=\"color:"+(r.verdict==="GO"?"var(--green)":r.verdict==="MARGINAL"?"var(--amber)":"var(--coral)")+"\">"+r.verdict+"</span>"}
+    var setM=function(id,val,sub){var e=document.getElementById(id);if(e){var v=e.querySelector(".pf-metric-val");var s=e.querySelector(".pf-metric-sub");if(v)v.textContent=val;if(s&&sub!==undefined)s.textContent=sub}};
+    setM("pf-m-profit",f$(r.profit),"net after all costs");
+    setM("pf-m-poc",fp(r.poc),"min 18% = GO");
+    setM("pf-m-margin",fp(r.margin),"min 15% = GO");
+    setM("pf-m-irr",r.levIRR!==null?fp(r.levIRR):"N/A","levered, annualized");
+    setM("pf-m-em",r.eqMult!==null?r.eqMult.toFixed(2)+"x":"N/A","equity multiple");
+    setM("pf-m-unirr",r.unlIRR!==null?fp(r.unlIRR):"N/A","unlevered IRR");
+    setM("pf-m-eq",f$(r.eqReq),"equity required");
+    setM("pf-m-be",f$(r.beSalePerUnit),"break-even / unit");
+    var be=document.getElementById("pf-be-inline");if(be)be.textContent=f$(r.beSalePerUnit);
+    var bego=document.getElementById("pf-be-go");
+    if(bego){var goSale=r.totCost*(1+.18)/(1-((S._pf.commPct+S._pf.escrowPct+S._pf.transferTaxPct)/100))/Math.max(S._pf.units.length,1);bego.textContent=f$(goSale)}
+    var cs=document.getElementById("pf-cost-stack");
+    if(cs){cs.innerHTML=""
+      +"<div class=\"pf-stack-row\"><span class=\"pf-stack-lbl\">Acquisition</span><span class=\"pf-stack-val\">"+f$(r.acqTot)+"</span></div>"
+      +"<div class=\"pf-stack-row\"><span class=\"pf-stack-lbl\">&nbsp;&nbsp;Land</span><span class=\"pf-stack-val\">"+f$(S._pf.land)+"</span></div>"
+      +"<div class=\"pf-stack-row\"><span class=\"pf-stack-lbl\">&nbsp;&nbsp;Closing + DD</span><span class=\"pf-stack-val\">"+f$(r.landClose+S._pf.dd)+"</span></div>"
+      +"<hr class=\"pf-stack-sep\">"
+      +"<div class=\"pf-stack-row\"><span class=\"pf-stack-lbl\">Hard costs</span><span class=\"pf-stack-val\">"+f$(r.hTot)+"</span></div>"
+      +"<div class=\"pf-stack-row\"><span class=\"pf-stack-lbl\">&nbsp;&nbsp;Site work + demo</span><span class=\"pf-stack-val\">"+f$(S._pf.sitework+S._pf.demo)+"</span></div>"
+      +"<div class=\"pf-stack-row\"><span class=\"pf-stack-lbl\">&nbsp;&nbsp;Vertical "+r.totalFinSF.toLocaleString()+" SF @ $"+S._pf.hardSF+"/SF</span><span class=\"pf-stack-val\">"+f$(r.vertFin)+"</span></div>"
+      +"<div class=\"pf-stack-row\"><span class=\"pf-stack-lbl\">&nbsp;&nbsp;Garage "+r.totalGarSF.toLocaleString()+" SF @ $"+S._pf.garHardSF+"/SF</span><span class=\"pf-stack-val\">"+f$(r.vertGar)+"</span></div>"
+      +"<div class=\"pf-stack-row\"><span class=\"pf-stack-lbl\">&nbsp;&nbsp;Contingency "+S._pf.hardContPct+"%</span><span class=\"pf-stack-val\">"+f$(r.hCont)+"</span></div>"
+      +"<hr class=\"pf-stack-sep\">"
+      +"<div class=\"pf-stack-row\"><span class=\"pf-stack-lbl\">Soft costs</span><span class=\"pf-stack-val\">"+f$(r.sTot)+"</span></div>"
+      +"<div class=\"pf-stack-row\"><span class=\"pf-stack-lbl\">&nbsp;&nbsp;A&amp;E "+S._pf.aePct+"%</span><span class=\"pf-stack-val\">"+f$(r.ae)+"</span></div>"
+      +"<div class=\"pf-stack-row\"><span class=\"pf-stack-lbl\">&nbsp;&nbsp;Permits + impact fees</span><span class=\"pf-stack-val\">"+f$(r.permImpact)+"</span></div>"
+      +"<div class=\"pf-stack-row\"><span class=\"pf-stack-lbl\">&nbsp;&nbsp;Survey + legal + insurance</span><span class=\"pf-stack-val\">"+f$(S._pf.survey+S._pf.legal+r.bldRisk)+"</span></div>"
+      +"<div class=\"pf-stack-row\"><span class=\"pf-stack-lbl\">&nbsp;&nbsp;Staging + contingency</span><span class=\"pf-stack-val\">"+f$(S._pf.staging+r.sCont)+"</span></div>"
+      +"<hr class=\"pf-stack-sep\">"
+      +"<div class=\"pf-stack-row\"><span class=\"pf-stack-lbl\">Financing</span><span class=\"pf-stack-val\">"+f$(r.finTot)+"</span></div>"
+      +"<div class=\"pf-stack-row\"><span class=\"pf-stack-lbl\">&nbsp;&nbsp;Loan "+S._pf.ltc+"% LTC @ "+S._pf.rate+"%</span><span class=\"pf-stack-val\">"+f$(r.loanAmt)+"</span></div>"
+      +"<div class=\"pf-stack-row\"><span class=\"pf-stack-lbl\">&nbsp;&nbsp;Points "+S._pf.ptsPct+"%</span><span class=\"pf-stack-val\">"+f$(r.ptsAmt)+"</span></div>"
+      +"<div class=\"pf-stack-row\"><span class=\"pf-stack-lbl\">&nbsp;&nbsp;Interest "+r.holdMo+"mo hold</span><span class=\"pf-stack-val\">"+f$(r.interest)+"</span></div>"
+      +"<hr class=\"pf-stack-sep\">"
+      +"<div class=\"pf-stack-row pf-stack-tot\"><span class=\"pf-stack-lbl\">TOTAL DEV COST</span><span class=\"pf-stack-val\">"+f$(r.totCost)+"</span></div>"
+      +"<hr class=\"pf-stack-sep\">"
+      +"<div class=\"pf-stack-row\"><span class=\"pf-stack-lbl\">Gross revenue</span><span class=\"pf-stack-val\">"+f$(r.grossRev)+"</span></div>"
+      +"<div class=\"pf-stack-row\"><span class=\"pf-stack-lbl\">&nbsp;&nbsp;Commission "+S._pf.commPct+"%</span><span class=\"pf-stack-val\" style=\"color:var(--coral)\">("+f$(r.comm)+")</span></div>"
+      +"<div class=\"pf-stack-row\"><span class=\"pf-stack-lbl\">&nbsp;&nbsp;Escrow + transfer tax</span><span class=\"pf-stack-val\" style=\"color:var(--coral)\">("+f$(r.escrow+r.reet)+")</span></div>"
+      +"<div class=\"pf-stack-row\"><span class=\"pf-stack-lbl\">Net revenue</span><span class=\"pf-stack-val\">"+f$(r.netRev)+"</span></div>"
+      +"<hr class=\"pf-stack-sep\">"
+      +"<div class=\"pf-stack-row pf-stack-tot\" style=\"color:"+(r.profit>0?"var(--green)":"var(--coral)")+"\"><span class=\"pf-stack-lbl\">NET PROFIT</span><span class=\"pf-stack-val\">"+f$(r.profit)+"</span></div>"}
+    var st=document.getElementById("pf-sens-tbl-body");
+    if(st){
+      var STEPS=[-0.15,-0.075,0,0.075,0.15];
+      var SLBLS=["-15%","-7.5%","Base","+7.5%","+15%"];
+      var rows="<tr><th>Hard \\ Sale</th>";
+      SLBLS.forEach(function(l){rows+="<th>"+l+"</th>"});rows+="</tr>";
+      STEPS.forEach(function(hr,ri){
+        rows+="<tr><th>"+SLBLS[ri]+"</th>";
+        STEPS.forEach(function(sr,ci){
+          var v=r.sens[ri][ci];
+          var pct=(v*100).toFixed(1)+"%";
+          var bg=v>=.18?"rgba(76,217,100,.18)":v>=.08?"rgba(255,214,10,.15)":"rgba(255,101,85,.15)";
+          var col=v>=.18?"var(--green)":v>=.08?"var(--amber)":"var(--coral)";
+          var isBL=(ri===2&&ci===2);
+          rows+="<td style=\"background:"+bg+";color:"+col+(isBL?";outline:1px solid "+col+";font-weight:700":"")+"\">"+pct+"</td>";
+        });
+        rows+="</tr>";
+      });
+      st.innerHTML=rows;
+    }
+  }catch(e){L.warn("pfUpdate error: "+(e&&e.message||e))}
+}
+
+function pfBuildHTML(){
+  var p=S._pf;
+  var types=["SFR","Duplex","Triplex","4-Plex","Townhouse"];
+  var fi=function(id,val,step,min,extra){
+    extra=extra||"";
+    return "<input id=\""+id+"\" class=\"pf-inp pf-inp-sm\" type=\"number\" value=\""+val+"\" step=\""+(step||1)+"\" min=\""+(min||0)+"\" oninput=\"pfUpdate()\" "+extra+">";
+  };
+  var typeRow="<div class=\"pf-type-row\">";
+  types.forEach(function(t){typeRow+="<button class=\"pf-type-btn"+(p.type===t?" on":"")+"\" onclick=\"pfSetType('"+t+"')\">"+t+"</button>"});
+  typeRow+="</div>";
+  var unitTbl="<table class=\"pf-unit-tbl\"><thead><tr><th>#</th><th>Beds</th><th>Baths</th><th>Fin. SF</th><th>Gar. SF</th><th>Sale Price ($)</th><th></th></tr></thead><tbody>";
+  p.units.forEach(function(u,i){
+    unitTbl+="<tr>"
+      +"<td style=\"color:var(--txt3);font-size:10px\">U"+(i+1)+"</td>"
+      +"<td>"+fi("pf-u"+i+"-beds",u.beds,1,0)+"</td>"
+      +"<td>"+fi("pf-u"+i+"-baths",u.baths,.5,0)+"</td>"
+      +"<td>"+fi("pf-u"+i+"-sf",u.finSF,50,100)+"</td>"
+      +"<td>"+fi("pf-u"+i+"-garsf",u.garSF,50,0)+"</td>"
+      +"<td><input id=\"pf-u"+i+"-sale\" class=\"pf-inp pf-inp-sm\" type=\"number\" value=\""+u.salePrice+"\" step=\"5000\" min=\"0\" oninput=\"pfUpdate()\"></td>"
+      +"<td><button class=\"pf-unit-rm\" onclick=\"pfRemoveUnit("+i+")\">&#10005;</button></td>"
+      +"</tr>";
+  });
+  unitTbl+="</tbody></table>";
+  var addBtn=(p.units.length<({SFR:1,Duplex:2,Triplex:3,"4-Plex":4,Townhouse:4}[p.type]||4))
+    ?"<button class=\"pf-add-row\" onclick=\"pfAddUnit()\">+ Add unit</button>":"";
+  var html="<div class=\"pf-wrap\">"
+  +"<div class=\"pf-left\">"
+  +"<div class=\"pf-sec\"><div class=\"pf-sec-hdr\"><span><span class=\"pf-sec-num\">PROJECT</span><span class=\"pf-sec-ttl\">Project Information</span></span></div>"
+  +"<div class=\"pf-sec-body\">"+typeRow
+  +"<div class=\"pf-grid\"><div class=\"pf-field span2\"><label class=\"pf-lbl\">Project name</label>"
+  +"<input id=\"pf-pname\" class=\"pf-inp\" type=\"text\" value=\""+adiEscapeHtml(p.projectName)+"\" placeholder=\"123 Main St\" oninput=\"pfUpdate()\"></div>"
+  +"</div></div></div>"
+  +"<div class=\"pf-sec\"><div class=\"pf-sec-hdr\"><span><span class=\"pf-sec-num\">UNITS</span><span class=\"pf-sec-ttl\">Unit Mix &amp; Revenue</span></span></div>"
+  +"<div class=\"pf-sec-body\">"+unitTbl+addBtn+"</div></div>"
+  +"<div class=\"pf-sec\"><div class=\"pf-sec-hdr\"><span><span class=\"pf-sec-num\">01</span><span class=\"pf-sec-ttl\">Acquisition</span></span></div>"
+  +"<div class=\"pf-sec-body\"><div class=\"pf-grid3\">"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Land / lot price ($)</label>"+fi("pf-land",p.land,10000,0)+"</div>"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Closing costs (%)</label>"+fi("pf-lcp",p.landClosingPct,0.1,0)+"</div>"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Due diligence ($)</label>"+fi("pf-dd",p.dd,500,0)+"</div>"
+  +"</div></div></div>"
+  +"<div class=\"pf-sec\"><div class=\"pf-sec-hdr\"><span><span class=\"pf-sec-num\">02</span><span class=\"pf-sec-ttl\">Hard Costs</span></span></div>"
+  +"<div class=\"pf-sec-body\"><div class=\"pf-grid\">"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Site work ($)</label>"+fi("pf-site",p.sitework,1000,0)+"</div>"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Demo ($)</label>"+fi("pf-demo",p.demo,1000,0)+"</div>"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Construction $/SF (finished)</label>"+fi("pf-hsf",p.hardSF,5,80)+"</div>"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Garage $/SF</label>"+fi("pf-ghsf",p.garHardSF,5,20)+"</div>"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Contingency (%)</label>"+fi("pf-hcont",p.hardContPct,0.5,0)+"</div>"
+  +"</div></div></div>"
+  +"<div class=\"pf-sec\"><div class=\"pf-sec-hdr\"><span><span class=\"pf-sec-num\">03</span><span class=\"pf-sec-ttl\">Soft Costs</span></span></div>"
+  +"<div class=\"pf-sec-body\"><div class=\"pf-grid\">"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">A&amp;E (% of hard)</label>"+fi("pf-ae",p.aePct,0.5,0)+"</div>"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Permits + plan check ($)</label>"+fi("pf-perm",p.permitBase,500,0)+"</div>"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Impact fees ($ / unit)</label>"+fi("pf-impact",p.impactFeeUnit,500,0)+"</div>"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Survey ($)</label>"+fi("pf-survey",p.survey,100,0)+"</div>"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Legal ($)</label>"+fi("pf-legal",p.legal,250,0)+"</div>"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Builder risk + GL (% of hard)</label>"+fi("pf-brisk",p.bldRiskPct,0.1,0)+"</div>"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Staging + marketing ($)</label>"+fi("pf-stag",p.staging,500,0)+"</div>"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Soft contingency (%)</label>"+fi("pf-scont",p.softContPct,0.5,0)+"</div>"
+  +"</div></div></div>"
+  +"<div class=\"pf-sec\"><div class=\"pf-sec-hdr\"><span><span class=\"pf-sec-num\">04</span><span class=\"pf-sec-ttl\">Disposition</span></span></div>"
+  +"<div class=\"pf-sec-body\"><div class=\"pf-grid3\">"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Sales commission (%)</label>"+fi("pf-comm",p.commPct,0.25,0)+"</div>"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Escrow + title (%)</label>"+fi("pf-escrow",p.escrowPct,0.1,0)+"</div>"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Transfer tax (%)</label>"+fi("pf-reet",p.transferTaxPct,0.1,0)+"</div>"
+  +"</div></div></div>"
+  +"<div class=\"pf-sec\"><div class=\"pf-sec-hdr\"><span><span class=\"pf-sec-num\">05</span><span class=\"pf-sec-ttl\">Construction Financing</span></span></div>"
+  +"<div class=\"pf-sec-body\"><div class=\"pf-grid\">"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Loan-to-cost (%)</label>"+fi("pf-ltc",p.ltc,5,0,"max=\"100\"")+"</div>"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Annual rate (%)</label>"+fi("pf-rate",p.rate,0.25,0)+"</div>"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Origination points (%)</label>"+fi("pf-pts",p.ptsPct,0.25,0)+"</div>"
+  +"</div></div></div>"
+  +"<div class=\"pf-sec\"><div class=\"pf-sec-hdr\"><span><span class=\"pf-sec-num\">06</span><span class=\"pf-sec-ttl\">Project Timeline</span></span></div>"
+  +"<div class=\"pf-sec-body\"><div class=\"pf-grid\">"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Pre-development (months)</label>"+fi("pf-predev",p.preDev,1,0)+"</div>"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Permit + plan check (months)</label>"+fi("pf-pmmo",p.permitMo,1,1)+"</div>"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Construction (months)</label>"+fi("pf-bmmo",p.buildMo,1,1)+"</div>"
+  +"<div class=\"pf-field\"><label class=\"pf-lbl\">Sales / close-out (months)</label>"+fi("pf-smo",p.salesMo,1,1)+"</div>"
+  +"</div></div></div>"
+  +"</div>"
+  +"<div class=\"pf-right\">"
+  +"<div class=\"pf-results\"><div class=\"pf-res-ttl\">Returns Summary</div>"
+  +"<div class=\"pf-res-verdict\" id=\"pf-vd\"><span class=\"pf-verd-lbl\">Project Verdict</span><span class=\"pf-verd-val\">—</span></div>"
+  +"<div class=\"pf-metrics\">"
+  +"<div class=\"pf-metric\" id=\"pf-m-profit\"><div class=\"pf-metric-lbl\">Net profit</div><div class=\"pf-metric-val\">—</div><div class=\"pf-metric-sub\"></div></div>"
+  +"<div class=\"pf-metric\" id=\"pf-m-poc\"><div class=\"pf-metric-lbl\">Profit on cost</div><div class=\"pf-metric-val\">—</div><div class=\"pf-metric-sub\"></div></div>"
+  +"<div class=\"pf-metric\" id=\"pf-m-margin\"><div class=\"pf-metric-lbl\">Gross margin</div><div class=\"pf-metric-val\">—</div><div class=\"pf-metric-sub\"></div></div>"
+  +"<div class=\"pf-metric\" id=\"pf-m-irr\"><div class=\"pf-metric-lbl\">Levered IRR</div><div class=\"pf-metric-val\">—</div><div class=\"pf-metric-sub\"></div></div>"
+  +"<div class=\"pf-metric\" id=\"pf-m-em\"><div class=\"pf-metric-lbl\">Equity multiple</div><div class=\"pf-metric-val\">—</div><div class=\"pf-metric-sub\"></div></div>"
+  +"<div class=\"pf-metric\" id=\"pf-m-unirr\"><div class=\"pf-metric-lbl\">Unlevered IRR</div><div class=\"pf-metric-val\">—</div><div class=\"pf-metric-sub\"></div></div>"
+  +"<div class=\"pf-metric\" id=\"pf-m-eq\"><div class=\"pf-metric-lbl\">Equity in</div><div class=\"pf-metric-val\">—</div><div class=\"pf-metric-sub\"></div></div>"
+  +"<div class=\"pf-metric\" id=\"pf-m-be\"><div class=\"pf-metric-lbl\">Break-even sale</div><div class=\"pf-metric-val\">—</div><div class=\"pf-metric-sub\"></div></div>"
+  +"</div></div>"
+  +"<div class=\"pf-results\"><div class=\"pf-res-ttl\">Cost &amp; Revenue Stack</div><div class=\"pf-stack\" id=\"pf-cost-stack\"></div></div>"
+  +"<div class=\"pf-sens-wrap\"><div class=\"pf-sens-ttl\">Sensitivity</div>"
+  +"<div class=\"pf-sens-sub\">Rows = hard cost ± 15% &nbsp;|&nbsp; Cols = sale price ± 15%</div>"
+  +"<table class=\"pf-sens-tbl\"><tbody id=\"pf-sens-tbl-body\"></tbody></table></div>"
+  +"<div class=\"pf-break-even\"><div style=\"font-size:9px;font-weight:700;letter-spacing:.08em;color:var(--txt3);text-transform:uppercase;margin-bottom:4px\">Break-Even Sale Price</div>"
+  +"<div style=\"font-size:11px;color:var(--txt2)\">Each unit must sell for at least <strong id=\"pf-be-inline\" style=\"color:var(--txt)\">—</strong> to break even. GO threshold (18% POC) requires <strong id=\"pf-be-go\" style=\"color:var(--green)\">—</strong>/unit.</div></div>"
+  +"</div>"
+  +"</div>"
+  +"<div class=\"pf-action-bar\">"
+  +"<button class=\"pf-btn-pri\" onclick=\"pfExportXLSX()\">&#8595; Export Pro Forma (.xlsx)</button>"
+  +"<button class=\"pf-btn-sec\" onclick=\"pfReset()\">Reset to defaults</button>"
+  +"<span class=\"pf-hint\">All fields update live &middot; GO = POC &ge;18%, Margin &ge;15%, IRR &ge;20%</span>"
+  +"</div>";
+  return html;
+}
+
+function pfReset(){S._pf={type:"SFR",projectName:"",land:650000,landClosingPct:1.0,dd:3500,units:[{beds:3,baths:2,finSF:2200,garSF:400,salePrice:925000}],sitework:28000,demo:0,hardSF:285,garHardSF:65,hardContPct:10,aePct:7,permitBase:18000,impactFeeUnit:9500,survey:2800,legal:6500,bldRiskPct:1.5,staging:4500,softContPct:5,commPct:2.5,escrowPct:0.6,transferTaxPct:1.1,ltc:70,rate:8.5,termAdjMo:0,ptsPct:1.5,preDev:2,permitMo:6,buildMo:10,salesMo:3};var el=document.getElementById("pf-view");if(el){el.innerHTML=pfBuildHTML();pfUpdate()}}
+
+function pfExportXLSX(){
+  if(!window.XLSX){alert("SheetJS not loaded.");return}
+  var p=S._pf;var r=pfCalc(p);
+  var f$=function(n){if(n===null||n===undefined||isNaN(n))return"N/A";return"$"+Math.round(n).toLocaleString()};
+  var fp=function(v){return v===null||v===undefined||isNaN(v)?"N/A":(v*100).toFixed(1)+"%"};
+  var WB=XLSX.utils.book_new();
+  var sum=[
+    ["PRO FORMA — "+p.type+(p.projectName?" — "+p.projectName:""),"",""],
+    ["Generated",new Date().toLocaleDateString(),""],
+    ["","",""],
+    ["VERDICT",r.verdict,""],
+    ["","",""],
+    ["RETURNS","Value","Threshold"],
+    ["Net Profit",f$(r.profit),""],
+    ["Profit on Cost",fp(r.poc),"18% = GO"],
+    ["Gross Margin",fp(r.margin),"15% = GO"],
+    ["Levered IRR",r.levIRR!==null?fp(r.levIRR):"N/A","20% = GO"],
+    ["Unlevered IRR",r.unlIRR!==null?fp(r.unlIRR):"N/A",""],
+    ["Equity Multiple",r.eqMult!==null?r.eqMult.toFixed(2)+"x":"N/A",""],
+    ["Equity Required",f$(r.eqReq),""],
+    ["Break-even Sale/Unit",f$(r.beSalePerUnit),""],
+    ["","",""],
+    ["PROJECT COSTS","",""],
+    ["Acquisition",f$(r.acqTot),""],
+    ["Hard Costs",f$(r.hTot),""],
+    ["Soft Costs",f$(r.sTot),""],
+    ["Financing",f$(r.finTot),""],
+    ["TOTAL DEV COST",f$(r.totCost),""],
+    ["","",""],
+    ["REVENUE","",""],
+    ["Gross Revenue",f$(r.grossRev),""],
+    ["Disposition Costs","("+f$(r.dispTot)+")",""],
+    ["Net Revenue",f$(r.netRev),""],
+    ["NET PROFIT",f$(r.profit),""],
+    ["","",""],
+    ["TIMELINE","Months",""],
+    ["Pre-development",p.preDev,""],
+    ["Permitting",p.permitMo,""],
+    ["Construction",p.buildMo,""],
+    ["Sales / close",p.salesMo,""],
+    ["Total",r.totMo,""]
+  ];
+  var wsSumm=XLSX.utils.aoa_to_sheet(sum);
+  wsSumm["!cols"]=[{wch:28},{wch:16},{wch:16}];
+  XLSX.utils.book_append_sheet(WB,wsSumm,"Summary");
+  var unitHdr=["Unit","Beds","Baths","Fin. SF","Gar. SF","Sale Price","% of Revenue"];
+  var unitRows=p.units.map(function(u,i){return["U"+(i+1),u.beds,u.baths,u.finSF,u.garSF,u.salePrice,r.grossRev>0?(u.salePrice/r.grossRev*100).toFixed(1)+"%":"N/A"]});
+  unitRows.push(["TOTAL","","",r.totalFinSF,r.totalGarSF,f$(r.grossRev),""]);
+  var wsUnits=XLSX.utils.aoa_to_sheet([unitHdr].concat(unitRows));
+  wsUnits["!cols"]=[{wch:8},{wch:6},{wch:7},{wch:10},{wch:8},{wch:14},{wch:14}];
+  XLSX.utils.book_append_sheet(WB,wsUnits,"Unit Mix");
+  var costRows=[
+    ["COST DETAIL","Amount","Notes"],
+    ["ACQUISITION","",""],
+    ["Land",f$(p.land),""],
+    ["Land Closing ("+p.landClosingPct+"%)",f$(r.landClose),""],
+    ["Due Diligence",f$(p.dd),""],
+    ["Acquisition Total",f$(r.acqTot),""],
+    ["","",""],
+    ["HARD COSTS","",""],
+    ["Site Work + Demo",f$(p.sitework+p.demo),""],
+    ["Vertical Construction",f$(r.vertFin),r.totalFinSF+" SF @ $"+p.hardSF+"/SF"],
+    ["Garage / ADU",f$(r.vertGar),r.totalGarSF+" SF @ $"+p.garHardSF+"/SF"],
+    ["Contingency ("+p.hardContPct+"%)",f$(r.hCont),""],
+    ["Hard Total",f$(r.hTot),""],
+    ["","",""],
+    ["SOFT COSTS","",""],
+    ["Architecture & Engineering",f$(r.ae),p.aePct+"% of hard"],
+    ["Permits + Plan Check",f$(p.permitBase),""],
+    ["Impact Fees",f$(r.permImpact-p.permitBase),p.units.length+" units @ $"+p.impactFeeUnit],
+    ["Survey",f$(p.survey),""],
+    ["Legal",f$(p.legal),""],
+    ["Builder Risk + GL",f$(r.bldRisk),p.bldRiskPct+"% of hard"],
+    ["Staging + Marketing",f$(p.staging),""],
+    ["Soft Contingency ("+p.softContPct+"%)",f$(r.sCont),""],
+    ["Soft Total",f$(r.sTot),""],
+    ["","",""],
+    ["FINANCING","",""],
+    ["Construction Loan",f$(r.loanAmt),p.ltc+"% LTC"],
+    ["Origination Points ("+p.ptsPct+"%)",f$(r.ptsAmt),""],
+    ["Estimated Interest",f$(r.interest),p.rate+"% / "+r.holdMo+"mo hold"],
+    ["Financing Total",f$(r.finTot),""],
+    ["","",""],
+    ["TOTAL DEVELOPMENT COST",f$(r.totCost),""],
+    ["","",""],
+    ["REVENUE & DISPOSITION","",""],
+    ["Gross Revenue",f$(r.grossRev),""],
+    ["Sales Commission ("+p.commPct+"%)","-"+f$(r.comm),""],
+    ["Escrow + Title ("+p.escrowPct+"%)","-"+f$(r.escrow),""],
+    ["Transfer Tax ("+p.transferTaxPct+"%)","-"+f$(r.reet),""],
+    ["Net Revenue",f$(r.netRev),""],
+    ["NET PROFIT",f$(r.profit),""]
+  ];
+  var wsCost=XLSX.utils.aoa_to_sheet(costRows);
+  wsCost["!cols"]=[{wch:36},{wch:16},{wch:30}];
+  XLSX.utils.book_append_sheet(WB,wsCost,"Cost Detail");
+  var STEPS=[-0.15,-0.075,0,0.075,0.15];
+  var SLBLS=["-15%","-7.5%","Base","+7.5%","+15%"];
+  var sensHdr=["Hard Cost \\ Sale Price"].concat(SLBLS.map(function(l){return "Sale "+l}));
+  var sensRows=[sensHdr];
+  STEPS.forEach(function(hr,ri){
+    var row=["Hard "+SLBLS[ri]];
+    STEPS.forEach(function(sr,ci){row.push(fp(r.sens[ri][ci]))});
+    sensRows.push(row);
+  });
+  sensRows.push([]);
+  sensRows.push(["Thresholds: GO >= 18% POC | MARGINAL >= 8% | NO-GO < 8%"]);
+  var wsSens=XLSX.utils.aoa_to_sheet(sensRows);
+  wsSens["!cols"]=[{wch:22}].concat(SLBLS.map(function(){return{wch:14}}));
+  XLSX.utils.book_append_sheet(WB,wsSens,"Sensitivity");
+  var addr=(p.projectName||"ProForma").replace(/[^a-zA-Z0-9]/g,"-").replace(/-+/g,"-").substring(0,30);
+  XLSX.writeFile(WB,"ProForma-"+addr+"-"+new Date().toISOString().substring(0,10)+".xlsx");
+  L.info("Pro Forma exported: "+p.type+" "+r.n+" units");
 }
 
 // ─── Future Proof Infill Calculator — Shared Scenario Engine ───
