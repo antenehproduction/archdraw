@@ -487,8 +487,8 @@
       "host": "data.austintexas.gov",
       "name": "Issued Construction Permits",
       "registryKey": "austin",
-      "rowsUpdatedAt": 1796734912,
-      "viewLastModified": 1796733630
+      "rowsUpdatedAt": 1796821738,
+      "viewLastModified": 1796820023
     },
     "data.cityofchicago.org:ydr8-5enu": {
       "addressFieldGuess": "location",
@@ -1239,7 +1239,7 @@
       "host": "data.cityofchicago.org",
       "name": "Building Permits",
       "registryKey": "chicago",
-      "rowsUpdatedAt": 1796735131,
+      "rowsUpdatedAt": 1796822191,
       "viewLastModified": 1796068337
     },
     "data.cityofnewyork.us:ipu4-2q9a": {
@@ -1614,7 +1614,7 @@
       "name": "DOB Permit Issuance",
       "registryKey": "nyc",
       "rowsUpdatedAt": 1796690809,
-      "viewLastModified": 1796686253
+      "viewLastModified": 1796859057
     },
     "data.everettwa.gov:3w3u-656c": {
       "addressFieldGuess": "siteaddress",
@@ -1753,8 +1753,8 @@
       "host": "data.everettwa.gov",
       "name": "Trakit Permits",
       "registryKey": "everett",
-      "rowsUpdatedAt": 1796728859,
-      "viewLastModified": 1796728550
+      "rowsUpdatedAt": 1796814973,
+      "viewLastModified": 1796814949
     },
     "data.sandiegocounty.gov:dyzh-7eat": {
       "addressFieldGuess": "full_address",
@@ -2195,8 +2195,8 @@
       "host": "data.seattle.gov",
       "name": "Building Permits",
       "registryKey": "seattle",
-      "rowsUpdatedAt": 1796739926,
-      "viewLastModified": 1796739566
+      "rowsUpdatedAt": 1796782768,
+      "viewLastModified": 1796782145
     },
     "data.sfgov.org:i98e-djp9": {
       "addressFieldGuess": "location",
@@ -2539,7 +2539,7 @@
       "host": "data.sfgov.org",
       "name": "Building Permits",
       "registryKey": "sf",
-      "rowsUpdatedAt": 1796755222,
+      "rowsUpdatedAt": 1796847930,
       "viewLastModified": 1790199063
     },
     "internal.open.piercecountywa.gov:nhnt-v7ka": {

@@ -10,7 +10,7 @@
       "kind": "org",
       "orgHost": "https://services6.arcgis.com/z6WYi9VRHfgwgtyW",
       "registryKey": "snohomish_county_unincorp",
-      "serviceCountTotal": 302,
+      "serviceCountTotal": 303,
       "services": [
         {
           "name": "Building_Roofprints",
@@ -106,6 +106,10 @@
         },
         {
           "name": "Future_Land_Use",
+          "type": "FeatureServer"
+        },
+        {
+          "name": "Protected_Lands",
           "type": "FeatureServer"
         }
       ]
