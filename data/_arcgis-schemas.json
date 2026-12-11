@@ -93,6 +93,10 @@
           "type": "FeatureServer"
         },
         {
+          "name": "Protected_Lands",
+          "type": "FeatureServer"
+        },
+        {
           "name": "Active_Permits",
           "type": "FeatureServer"
         },
@@ -106,10 +110,6 @@
         },
         {
           "name": "Future_Land_Use",
-          "type": "FeatureServer"
-        },
-        {
-          "name": "Protected_Lands",
           "type": "FeatureServer"
         }
       ]

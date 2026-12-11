@@ -487,8 +487,8 @@
       "host": "data.austintexas.gov",
       "name": "Issued Construction Permits",
       "registryKey": "austin",
-      "rowsUpdatedAt": 1796821738,
-      "viewLastModified": 1796820023
+      "rowsUpdatedAt": 1796917223,
+      "viewLastModified": 1796906488
     },
     "data.cityofchicago.org:ydr8-5enu": {
       "addressFieldGuess": "location",
@@ -1239,7 +1239,7 @@
       "host": "data.cityofchicago.org",
       "name": "Building Permits",
       "registryKey": "chicago",
-      "rowsUpdatedAt": 1796822191,
+      "rowsUpdatedAt": 1796908728,
       "viewLastModified": 1796068337
     },
     "data.cityofnewyork.us:ipu4-2q9a": {
@@ -1613,8 +1613,8 @@
       "host": "data.cityofnewyork.us",
       "name": "DOB Permit Issuance",
       "registryKey": "nyc",
-      "rowsUpdatedAt": 1796690809,
-      "viewLastModified": 1796859057
+      "rowsUpdatedAt": 1796949489,
+      "viewLastModified": 1796945453
     },
     "data.everettwa.gov:3w3u-656c": {
       "addressFieldGuess": "siteaddress",
@@ -1753,8 +1753,8 @@
       "host": "data.everettwa.gov",
       "name": "Trakit Permits",
       "registryKey": "everett",
-      "rowsUpdatedAt": 1796814973,
-      "viewLastModified": 1796814949
+      "rowsUpdatedAt": 1796901864,
+      "viewLastModified": 1796901363
     },
     "data.sandiegocounty.gov:dyzh-7eat": {
       "addressFieldGuess": "full_address",
@@ -2195,8 +2195,8 @@
       "host": "data.seattle.gov",
       "name": "Building Permits",
       "registryKey": "seattle",
-      "rowsUpdatedAt": 1796782768,
-      "viewLastModified": 1796782145
+      "rowsUpdatedAt": 1796955226,
+      "viewLastModified": 1796955071
     },
     "data.sfgov.org:i98e-djp9": {
       "addressFieldGuess": "location",
@@ -2263,7 +2263,7 @@
           "name": "Street Suffix"
         },
         {
-          "dataTypeName": "text",
+          "dataTypeName": "number",
           "description": "Unit",
           "fieldName": "unit",
           "name": "Unit"
@@ -2383,7 +2383,7 @@
           "name": "Existing Use"
         },
         {
-          "dataTypeName": "text",
+          "dataTypeName": "number",
           "description": "Existing number of units on site",
           "fieldName": "existing_units",
           "name": "Existing Units"
@@ -2395,7 +2395,7 @@
           "name": "Proposed Use"
         },
         {
-          "dataTypeName": "text",
+          "dataTypeName": "number",
           "description": "Proposed number of units on site (after construction)",
           "fieldName": "proposed_units",
           "name": "Proposed Units"
@@ -2539,7 +2539,7 @@
       "host": "data.sfgov.org",
       "name": "Building Permits",
       "registryKey": "sf",
-      "rowsUpdatedAt": 1796847930,
+      "rowsUpdatedAt": 1796944802,
       "viewLastModified": 1790199063
     },
     "internal.open.piercecountywa.gov:nhnt-v7ka": {
