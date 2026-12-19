@@ -1,8 +1,9 @@
 {
   "_meta": {
-    "datasetCount": 8,
+    "datasetCount": 7,
     "failures": [
-      "data.lacity.org:yv23-pmwf HTTP 403"
+      "data.lacity.org:yv23-pmwf HTTP 403",
+      "data.sandiegocounty.gov:dyzh-7eat HTTP 404"
     ],
     "generatedBy": "scripts/fetch-socrata-schemas.py",
     "schemaVersion": 1
@@ -487,8 +488,8 @@
       "host": "data.austintexas.gov",
       "name": "Issued Construction Permits",
       "registryKey": "austin",
-      "rowsUpdatedAt": 1797603917,
-      "viewLastModified": 1797597603
+      "rowsUpdatedAt": 1797686540,
+      "viewLastModified": 1797683984
     },
     "data.cityofchicago.org:ydr8-5enu": {
       "addressFieldGuess": "location",
@@ -1239,7 +1240,7 @@
       "host": "data.cityofchicago.org",
       "name": "Building Permits",
       "registryKey": "chicago",
-      "rowsUpdatedAt": 1797599129,
+      "rowsUpdatedAt": 1797686134,
       "viewLastModified": 1796068337
     },
     "data.cityofnewyork.us:ipu4-2q9a": {
@@ -1613,8 +1614,8 @@
       "host": "data.cityofnewyork.us",
       "name": "DOB Permit Issuance",
       "registryKey": "nyc",
-      "rowsUpdatedAt": 1797553891,
-      "viewLastModified": 1797550251
+      "rowsUpdatedAt": 1797640540,
+      "viewLastModified": 1797636652
     },
     "data.everettwa.gov:3w3u-656c": {
       "addressFieldGuess": "siteaddress",
@@ -1753,190 +1754,8 @@
       "host": "data.everettwa.gov",
       "name": "Trakit Permits",
       "registryKey": "everett",
-      "rowsUpdatedAt": 1797592688,
-      "viewLastModified": 1797592536
-    },
-    "data.sandiegocounty.gov:dyzh-7eat": {
-      "addressFieldGuess": "full_address",
-      "category": "Housing and Infrastructure",
-      "columns": [
-        {
-          "dataTypeName": "number",
-          "description": null,
-          "fieldName": "id",
-          "name": "id"
-        },
-        {
-          "dataTypeName": "text",
-          "description": null,
-          "fieldName": "record_id",
-          "name": "RECORD ID"
-        },
-        {
-          "dataTypeName": "calendar_date",
-          "description": null,
-          "fieldName": "open_date",
-          "name": "OPEN DATE"
-        },
-        {
-          "dataTypeName": "calendar_date",
-          "description": null,
-          "fieldName": "issued_date",
-          "name": "ISSUED DATE"
-        },
-        {
-          "dataTypeName": "text",
-          "description": null,
-          "fieldName": "record_status",
-          "name": "RECORD STATUS"
-        },
-        {
-          "dataTypeName": "text",
-          "description": null,
-          "fieldName": "record_group",
-          "name": "RECORD GROUP"
-        },
-        {
-          "dataTypeName": "text",
-          "description": null,
-          "fieldName": "record_type",
-          "name": "RECORD TYPE"
-        },
-        {
-          "dataTypeName": "text",
-          "description": null,
-          "fieldName": "record_subtype",
-          "name": "RECORD SUBTYPE"
-        },
-        {
-          "dataTypeName": "text",
-          "description": null,
-          "fieldName": "record_category",
-          "name": "RECORD CATEGORY"
-        },
-        {
-          "dataTypeName": "text",
-          "description": null,
-          "fieldName": "primary_scope_code",
-          "name": "PRIMARY SCOPE CODE"
-        },
-        {
-          "dataTypeName": "text",
-          "description": null,
-          "fieldName": "use",
-          "name": "USE"
-        },
-        {
-          "dataTypeName": "checkbox",
-          "description": null,
-          "fieldName": "homeowner_biz_owner",
-          "name": "HOMEOWNER BIZ OWNER RELIEF"
-        },
-        {
-          "dataTypeName": "text",
-          "description": null,
-          "fieldName": "street_address",
-          "name": "STREET ADDRESS"
-        },
-        {
-          "dataTypeName": "text",
-          "description": null,
-          "fieldName": "city",
-          "name": "CITY"
-        },
-        {
-          "dataTypeName": "text",
-          "description": null,
-          "fieldName": "state",
-          "name": "STATE"
-        },
-        {
-          "dataTypeName": "text",
-          "description": null,
-          "fieldName": "zip_code",
-          "name": "ZIP CODE"
-        },
-        {
-          "dataTypeName": "text",
-          "description": null,
-          "fieldName": "full_address",
-          "name": "FULL ADDRESS"
-        },
-        {
-          "dataTypeName": "text",
-          "description": null,
-          "fieldName": "parcel_number",
-          "name": "PARCEL NUMBER"
-        },
-        {
-          "dataTypeName": "number",
-          "description": null,
-          "fieldName": "valuation",
-          "name": "VALUATION"
-        },
-        {
-          "dataTypeName": "number",
-          "description": null,
-          "fieldName": "floor_area",
-          "name": "FLOOR AREA"
-        },
-        {
-          "dataTypeName": "text",
-          "description": null,
-          "fieldName": "contractor_name",
-          "name": "CONTRACTOR NAME"
-        },
-        {
-          "dataTypeName": "text",
-          "description": null,
-          "fieldName": "contractor_address",
-          "name": "CONTRACTOR ADDRESS"
-        },
-        {
-          "dataTypeName": "text",
-          "description": null,
-          "fieldName": "contractor_phone",
-          "name": "CONTRACTOR PHONE"
-        },
-        {
-          "dataTypeName": "checkbox",
-          "description": null,
-          "fieldName": "created_online",
-          "name": "CREATED ONLINE"
-        },
-        {
-          "dataTypeName": "calendar_date",
-          "description": null,
-          "fieldName": "last_updated",
-          "name": "LAST UPDATED"
-        },
-        {
-          "dataTypeName": "location",
-          "description": null,
-          "fieldName": "geocoded_column",
-          "name": "New Georeferenced Column"
-        },
-        {
-          "dataTypeName": "number",
-          "description": "This column was automatically created in order to record in what polygon from the dataset 'Atoms' (3j2u-hbuy) the point in column 'geocoded_column' is located. This enables the creation of region maps (choropleths) in the visualization canv",
-          "fieldName": ":@computed_region_3j2u_hbuy",
-          "name": "Atoms"
-        },
-        {
-          "dataTypeName": "number",
-          "description": "This column was automatically created in order to record in what polygon from the dataset 'Zip Codes' (ka36-wfdn) the point in column 'geocoded_column' is located. This enables the creation of region maps (choropleths) in the visualization ",
-          "fieldName": ":@computed_region_ka36_wfdn",
-          "name": "Zip Codes"
-        }
-      ],
-      "datasetId": "dyzh-7eat",
-      "description": "Building permits in San Diego County, CA issued by Planning and Development Services since 2005 (updated daily)",
-      "geoFieldGuess": "geocoded_column",
-      "host": "data.sandiegocounty.gov",
-      "name": "Building Permits",
-      "registryKey": "sandiego",
-      "rowsUpdatedAt": 1724864580,
-      "viewLastModified": 1724864492
+      "rowsUpdatedAt": 1797678982,
+      "viewLastModified": 1797678934
     },
     "data.seattle.gov:76t5-zqzr": {
       "addressFieldGuess": "originaladdress1",
@@ -2195,8 +2014,8 @@
       "host": "data.seattle.gov",
       "name": "Building Permits",
       "registryKey": "seattle",
-      "rowsUpdatedAt": 1797560088,
-      "viewLastModified": 1797560026
+      "rowsUpdatedAt": 1797646445,
+      "viewLastModified": 1797646364
     },
     "data.sfgov.org:i98e-djp9": {
       "addressFieldGuess": "location",
@@ -2539,7 +2358,7 @@
       "host": "data.sfgov.org",
       "name": "Building Permits",
       "registryKey": "sf",
-      "rowsUpdatedAt": 1797429462,
+      "rowsUpdatedAt": 1797689065,
       "viewLastModified": 1790199063
     },
     "internal.open.piercecountywa.gov:nhnt-v7ka": {
@@ -2751,7 +2570,7 @@
       "host": "internal.open.piercecountywa.gov",
       "name": "Permits - Pierce County",
       "registryKey": "pierce_county_unincorp",
-      "rowsUpdatedAt": 1797048372,
+      "rowsUpdatedAt": 1797630048,
       "viewLastModified": 1789501838
     }
   }
