@@ -488,8 +488,8 @@
       "host": "data.austintexas.gov",
       "name": "Issued Construction Permits",
       "registryKey": "austin",
-      "rowsUpdatedAt": 1797686540,
-      "viewLastModified": 1797683984
+      "rowsUpdatedAt": 1797778049,
+      "viewLastModified": 1797770313
     },
     "data.cityofchicago.org:ydr8-5enu": {
       "addressFieldGuess": "location",
@@ -1754,8 +1754,8 @@
       "host": "data.everettwa.gov",
       "name": "Trakit Permits",
       "registryKey": "everett",
-      "rowsUpdatedAt": 1797678982,
-      "viewLastModified": 1797678934
+      "rowsUpdatedAt": 1797765847,
+      "viewLastModified": 1797765341
     },
     "data.seattle.gov:76t5-zqzr": {
       "addressFieldGuess": "originaladdress1",
@@ -2358,7 +2358,7 @@
       "host": "data.sfgov.org",
       "name": "Building Permits",
       "registryKey": "sf",
-      "rowsUpdatedAt": 1797689065,
+      "rowsUpdatedAt": 1797774820,
       "viewLastModified": 1790199063
     },
     "internal.open.piercecountywa.gov:nhnt-v7ka": {
