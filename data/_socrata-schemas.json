@@ -488,8 +488,8 @@
       "host": "data.austintexas.gov",
       "name": "Issued Construction Permits",
       "registryKey": "austin",
-      "rowsUpdatedAt": 1798204861,
-      "viewLastModified": 1798202318
+      "rowsUpdatedAt": 1798292203,
+      "viewLastModified": 1798288695
     },
     "data.cityofchicago.org:ydr8-5enu": {
       "addressFieldGuess": "location",
@@ -1240,7 +1240,7 @@
       "host": "data.cityofchicago.org",
       "name": "Building Permits",
       "registryKey": "chicago",
-      "rowsUpdatedAt": 1798204651,
+      "rowsUpdatedAt": 1798291276,
       "viewLastModified": 1796068337
     },
     "data.cityofnewyork.us:ipu4-2q9a": {
@@ -1614,8 +1614,8 @@
       "host": "data.cityofnewyork.us",
       "name": "DOB Permit Issuance",
       "registryKey": "nyc",
-      "rowsUpdatedAt": 1798158824,
-      "viewLastModified": 1798155056
+      "rowsUpdatedAt": 1798245216,
+      "viewLastModified": 1798241450
     },
     "data.everettwa.gov:3w3u-656c": {
       "addressFieldGuess": "siteaddress",
@@ -1754,8 +1754,8 @@
       "host": "data.everettwa.gov",
       "name": "Trakit Permits",
       "registryKey": "everett",
-      "rowsUpdatedAt": 1798197341,
-      "viewLastModified": 1798197326
+      "rowsUpdatedAt": 1798283769,
+      "viewLastModified": 1798283732
     },
     "data.seattle.gov:76t5-zqzr": {
       "addressFieldGuess": "originaladdress1",
@@ -2014,8 +2014,8 @@
       "host": "data.seattle.gov",
       "name": "Building Permits",
       "registryKey": "seattle",
-      "rowsUpdatedAt": 1798164566,
-      "viewLastModified": 1798164444
+      "rowsUpdatedAt": 1798250759,
+      "viewLastModified": 1798250615
     },
     "data.sfgov.org:i98e-djp9": {
       "addressFieldGuess": "location",
@@ -2358,7 +2358,7 @@
       "host": "data.sfgov.org",
       "name": "Building Permits",
       "registryKey": "sf",
-      "rowsUpdatedAt": 1798206725,
+      "rowsUpdatedAt": 1798293118,
       "viewLastModified": 1790199063
     },
     "internal.open.piercecountywa.gov:nhnt-v7ka": {
@@ -2570,7 +2570,7 @@
       "host": "internal.open.piercecountywa.gov",
       "name": "Permits - Pierce County",
       "registryKey": "pierce_county_unincorp",
-      "rowsUpdatedAt": 1797630048,
+      "rowsUpdatedAt": 1798244094,
       "viewLastModified": 1789501838
     }
   }
