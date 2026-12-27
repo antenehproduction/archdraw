@@ -949,6 +949,7 @@ code,kbd,pre,.mono,#log-panel,.kv-v,.stab,#pt-site,.ph-t{font-family:var(--mono)
 <script src="data/middle-housing.js"></script>
 <script src="data/wa-statewide.js"></script>
 <script src="data/cost-index.js"></script>
+<script src="data/cost-settings.js"></script>
 <script src="data/permit-registry.js"></script>
 <script src="data/overlay-registry.js"></script>
 <script src="data/feasibility-costs.js"></script>
@@ -2121,9 +2122,12 @@ function generateOptions(z){
   // ratio, and bump COST_INDEX.asOf. Auto-refresh script is a planned
   // follow-up (parallel to fetch-socrata-schemas.py — workflow on cron).
   const costIndex=(window.COST_INDEX&&window.COST_INDEX.current)||1.06;
-  const costPerSF=Math.round((isCA||isWA?380:220)*costIndex);
+  // gap 6: editable via data/cost-settings.js; fallback defaults below are unchanged.
+  const costPerSF=Math.round((window.devCostPerSF?window.devCostPerSF(st):(isCA||isWA?380:220))*costIndex);
   const valuePerUnit=Math.round(((isCA)?720000:isWA?540000:320000)*costIndex);
-  const costMultiplier=(highSeismic)?1.18:1.0;// seismic premium
+  const seismicMult=(window.devSeismicPremium?window.devSeismicPremium(st):(highSeismic?1.18:1.0));
+  const SOFT_COST=(window.devSoftCost?window.devSoftCost():1.30); // design+permits+financing+contingency (editable: COST_SETTINGS)
+  const costMultiplier=seismicMult*SOFT_COST; // seismic premium × soft costs → all-in
 
   // Round 5p fix #8: clamp option SF to the buildable envelope.
   // The naive bW*bD*storyMultiplier formula consistently overstated SF
@@ -2347,7 +2351,7 @@ async function runPhase_chk(){
   // see options-panel cost calc above for full rationale and update path.
   const costIndex=(window.COST_INDEX&&window.COST_INDEX.current)||1.06;
   const costPerSF=Math.round(((isCA||isNY||isDC||isMA||isWA)?380:(isFL||isTX)?200:260)*costIndex);
-  const valuation=Math.round(totalSF*costPerSF);const feeRate=(isCA||isNY)?.012:(isWA||isOR)?.01:.008;
+  const valuation=Math.round(totalSF*costPerSF);const feeRate=(window.permitFeeRate?window.permitFeeRate(st):((isCA||isNY)?.012:(isWA||isOR)?.01:.008));
   const feeEst=Math.round(valuation*feeRate/100)*100;
   const feeRange=`$${(feeEst*.8/1000).toFixed(0)}K–$${(feeEst*1.4/1000).toFixed(0)}K`;
   const digitalReq=(isCA||isWA||isOR||isNY||isDC)?'PDF/A, 24"×36" at 1:1. Separate file per sheet.':'PDF format, 24"×36" preferred.';
