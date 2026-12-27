@@ -60,17 +60,6 @@ window.ZONING_MATRIX_DB = {
     _sourceSnapshot: 'Seattle OPCD Summary of Updated Rules in NR Zones, Jan 2026 (CB 120993)',
     _unverified: [],
   },
-  'seattle,wa:NR3': {
-    jurisdiction: 'Seattle', state: 'WA', district: 'NR3',
-    fullName: 'Neighborhood Residential 3',
-    codeURL: 'https://library.municode.com/wa/seattle/codes/municipal_code?nodeId=TIT23LAUSCO',
-    frontSetback: 15, rearSetback: 25, leftSetback: 5, rightSetback: 5,
-    maxHeightFt: 30, maxStories: 2, maxFAR: 0.5, maxLotCoverage: 35,
-    parkingPerUnit: 1, aduAllowed: true, aduMaxSqFt: 1000,
-    densityBonus: null, sb9Eligible: false,
-    notes: 'Large-lot SFR tier (legacy SF 9600 equivalent). Same height/setbacks as NR1; slightly lower coverage than NR2.',
-    verifiedDate: '2025-01',
-  },
   // Seattle legacy zone aliases — renamed 2022 Comprehensive Plan update
   'seattle,wa:SF 5000': { _replacedBy: 'seattle,wa:NR1' },
   'seattle,wa:SF 7200': { _replacedBy: 'seattle,wa:NR2' },
