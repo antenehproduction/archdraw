@@ -93,10 +93,6 @@
           "type": "FeatureServer"
         },
         {
-          "name": "Protected_Lands",
-          "type": "FeatureServer"
-        },
-        {
           "name": "Wetlands",
           "type": "FeatureServer"
         },
@@ -110,6 +106,10 @@
         },
         {
           "name": "Future_Land_Use",
+          "type": "FeatureServer"
+        },
+        {
+          "name": "Protected_Lands",
           "type": "FeatureServer"
         },
         {
